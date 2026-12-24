@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 V2.2.7 — 專屬配裝與轉律提醒助手</title>
+  <title>BB配裝器 V2.3.0 — 專屬配裝與轉律提醒助手</title>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -413,7 +413,7 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border-soft);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0,1fr));
       gap: 4px;
       box-shadow: 0 -4px 16px rgba(146, 64, 14, 0.06);
     }
@@ -470,6 +470,17 @@
     #view-add .card-title{flex-wrap:wrap}
     #view-add .row .field {min-width:0}
     [hidden]{display:none!important}
+  #planList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:16px}
+    .planHub,#planForm{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+    .planHub label{margin:0}.planHub .select{background:white}
+    .planTile{min-width:0;overflow-wrap:anywhere;margin:0}
+    .planTile.current{border:2px solid var(--primary)}
+    .planTile progress{width:100%;accent-color:#b6761b;height:10px}
+    #planDialog{width:min(440px,92vw);color:var(--text-main);border:1px solid var(--border);padding:22px;border-radius:18px;background:#fffdf8}
+    #planDialog::backdrop{background:#321c0c66}#planTitle{margin:0}
+    #planForm input,#planForm select,.planHub select{min-width:0;width:100%}
+    .mobile-nav button{font-size:.8rem;padding-inline:1px}
+    @media(max-width:920px){.desktop-nav{display:none}.mobile-nav{display:grid}main{padding-bottom:105px}}
   </style>
 </head>
 <body>
@@ -479,7 +490,7 @@
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器 <small>V2.2.7</small></div>
+        <div>BB配裝器 <small>V2.3.0</small></div>
         <div class="brand-sub">專屬配裝與轉律提醒助手</div>
       </div>
     </div>
@@ -487,6 +498,7 @@
       <button class="nav-btn active" data-view="overview">配裝總覽</button>
       <button class="nav-btn" data-view="add">新增裝備</button>
       <button class="nav-btn" data-view="library">裝備庫</button>
+      <button class="nav-btn" data-view="plans">我的方案</button>
       <button class="nav-btn" data-view="reminders">轉律提醒 <span class="badge-count" id="navRemindCount" style="display:none">0</span></button>
     </nav>
   </div>
@@ -525,11 +537,25 @@
         </div>
       </div>
 
+      <section class="growth-panel planHub">
+        <div class="row"><label for="quickPlan">目前方案</label><span id="saveStatus" class="tag" role="status"></span></div>
+        <select id="quickPlan" class="select" onchange="goPlan(this.value)"></select>
+        <div class="row"><button id="commitPlan" class="btn btn-primary btn-sm" onclick="savePlan()">儲存方案</button>
+          <button class="btn btn-sm" onclick="planDialog('new')">＋ 新增方案</button>
+          <button class="btn btn-sm" onclick="planDialog('copy')">另存新方案</button>
+          <button id="discardPlan" class="btn btn-sm" onclick="discard()">放棄草稿</button>
+          <button class="btn btn-sm" onclick="switchView('plans')">我的方案</button>
+        </div>
+        <div class="muted">穿戴、鎖定與目標會自動保存為草稿。按「儲存方案」才會更新正式版本。</div>
+      </section>
+      <div class="row" style="margin-bottom:12px"><strong id="goalCount"></strong><span id="goalKind" class="muted"></span></div>
+      <div class="muted" id="oldGoals"></div>
       <div id="goalProgressGrid" class="grid-stats"></div>
 
       <details style="margin-top:14px;">
         <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:var(--text-muted);">編輯畢業詞條目標數量</summary>
         <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);">
+          <button class="btn btn-sm" id="resetGoals" onclick="resetGoals()" style="margin-bottom:10px"></button>
           <div id="goalEditor" class="row"></div>
           <p class="muted" style="margin:8px 0 0;">舊版小數目標向上取整，同一武器的增傷與增效目標取較高值。目標數量設為 0 的詞條不會列入推薦比對，但仍會顯示在裝備中。</p>
         </div>
@@ -663,18 +689,37 @@
       <div id="reminderList"></div>
     </div>
   </section>
+<section class="view" id="view-plans">
+    <div class="card"><div class="card-title">我的方案 <span id="planTotal" class="tag"></span></div>
+    <div class="row"><select class="select" style="max-width:240px" aria-label="篩選流派" id="planFilter" onchange="renderPlans()"></select>
+    <button class="btn btn-primary" id="addFromPlans" onclick="createFromFilter()">＋ 新增目前流派方案</button>
+    <button class="btn" onclick="switchView('overview')">返回配裝總覽</button></div>
+    <p class="muted">有草稿時顯示草稿進度。裝備庫共用，刪除方案會保留所有裝備。</p></div>
+    <div id="planList"></div>
+  </section>
 </main>
+<dialog id="planDialog" aria-labelledby="planTitle"><form id="planForm">
+  <h3 id="planTitle"></h3>
+  <label for="planName">方案名稱</label><input class="input" id="planName" required placeholder="例如：主力副本裝" autocomplete="off">
+  <div id="sourceBlock"><label for="planSource">初始內容</label><select class="select" id="planSource">
+  <option value="empty">空白裝備與流派預設目標（未提供時留空）</option>
+  <option value="copy">複製當前配裝、鎖定與目標（含草稿）</option>
+  <option value="saved">複製上次正式儲存的內容</option></select></div>
+  <p class="growth excess" id="planError" role="alert"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" type="button" onclick="ui('planDialog').close()">取消</button><button class="btn btn-primary" type="submit">確認</button></div>
+</form></dialog>
 
 <nav class="mobile-nav" aria-label="行動版導覽">
   <button class="active" data-view="overview" onclick="switchView('overview')">總覽</button>
   <button data-view="add" onclick="switchView('add')">+ 新增</button>
   <button data-view="library" onclick="switchView('library')">裝備庫</button>
+  <button data-view="plans" onclick="switchView('plans')">方案</button>
   <button data-view="reminders" onclick="switchView('reminders')">提醒<span class="badge-count" id="mobRemindCount" style="display:none;position:absolute;top:2px;right:14px;">0</span></button>
 </nav>
 
 <script>
   // ===== 常數與流派設定 =====
-  const STORAGE_KEY = 'bb_gear_builder_v6';
+  const STORAGE_KEY = 'bb_gear_builder_v7';
 
   const SLOTS = ['武器', '環', '佩', '冠冑', '胸甲', '脛甲', '腕甲'];
   const DISPLAY_SLOTS = [
@@ -751,25 +796,18 @@
   ];
 
   let readFailed = false;
-  let state = loadState();
+  let state;
   let currentImageDataUrl = '', imageRevision = 0;
   let notifiedIds = new Set();
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bb_gear_builder_v5');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bb_gear_builder_v6') || localStorage.getItem('bb_gear_builder_v5');
       if (raw) {
-        return decodeBackup(JSON.parse(raw), false);
+        return readPlans(JSON.parse(raw));
       }
     } catch (e) { readFailed = true; }
-    return {
-      element: '牽絲',
-      style: '牽絲·玉',
-      goals: { '大外': 6, '全武學增傷': 2, '全奇術增傷': 2, '會心': 4, '精準': 2 },
-      items: [],
-      equipped: {},
-      locks: {}
-    };
+    return readPlans({element:'牽絲',style:'牽絲·玉',items:[],...blankPlan('牽絲·玉')});
   }
 
   function normalizeItem(it) {
@@ -871,13 +909,13 @@
   }
 
   function persist() {
-    reconcileGear();
+    reconcileGear();syncPlans();
     try {
       if (readFailed) throw Error();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      return true;
+      writeFailed=false;return true;
     } catch {
-      alert('無法寫入本機，變更僅保留在本頁。離開前請匯出備份。');
+      writeFailed=true;alert('無法寫入本機，變更僅保留在本頁。離開前請匯出備份。');
       return false;
     }
   }
@@ -928,25 +966,215 @@
       .join('');
   }
 
-  function onElementChange() {
-    state.element = document.getElementById('elementSelect').value;
-    state.style = STYLES_BY_ELEMENT[state.element][0].name;
-    populateStyleSelect();
-    persist();
-    renderOverview();
+  // 方案只記錄裝備 ID，裝備本身由整個裝備庫共用。
+  const presets={}; // 各流派的正式目標待提供
+  const copy=structuredClone;
+  const clock=()=>new Date().toISOString();
+  const sumGoals=g=>Object.values(g).reduce((a,b)=>a+b,0);
+  const blankPlan=style=>({goals:copy(presets[style]||{}),equipped:{},locks:{}});
+  const snapshot=s=>copy({goals:s.goals,equipped:s.equipped,locks:s.locks});
+  const activePlan=()=>state.plans.find(p=>p.id===state.activeId);
+  const planBy=id=>state.plans.find(p=>p.id===id);
+  let writeFailed=false;
+  function createPlan(element,style,name,content){
+    const now=clock();
+    return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2),element,style,name,created:now,updated:now,saved:copy(content),draft:null};
   }
-
-  function onStyleChange() {
-    state.style = document.getElementById('styleSelect').value;
-    populateStyleSelect();
-    persist();
-    renderOverview();
+  function activate(s,p){
+    s.activeId=p.id;
+    s.lastPlan[p.style]=p.id;
+    s.lastPlan[p.element]=p.id;
+    Object.assign(s,{element:p.element,style:p.style},copy(p.draft||p.saved));
   }
-
+  function cleanSet(v,p,index){
+    const style=getStyleConfig(p.element,p.style),seen=new Set();
+    for(const {key,base} of DISPLAY_SLOTS){
+      const id=v.equipped[key], item=index.get(id);
+      if(!item||seen.has(id)||item.slot!==base||(key==='主武器'&&item.weaponType!==style.main)||(key==='副武器'&&item.weaponType!==style.sub)){
+        delete v.equipped[key];delete v.locks[key];
+      }else{
+        seen.add(id);if(!v.locks[key])delete v.locks[key];
+      }
+    }
+  }
+  function signature(v){
+    return JSON.stringify([v.goals,v.equipped,v.locks].map(obj=>Object.entries(obj).sort(([a],[b])=>a.localeCompare(b))));
+  }
+  function syncPlans(){
+    const p=activePlan(),index=new Map(state.items.map(it=>[it.id,it]));
+    for(const t of state.plans){
+      cleanSet(t.saved,t,index);
+      if(t.draft)cleanSet(t.draft,t,index);
+    }
+    cleanSet(state,p,index);
+    const next=snapshot(state);
+    if(signature(next)!==signature(p.draft||p.saved))p.draftTime=clock();
+    p.draft=signature(next)===signature(p.saved)?null:next;
+  }
+  // 相容舊版。超出上限的目標原樣留存為參考，不擅自刪減特定詞條。
+  function readPlans(raw){
+    const s=decodeBackup(raw);
+    s.lastPlan={};
+    if(!Object.hasOwn(raw,'plans')){
+      if(sumGoals(s.goals)>40){s.legacyGoals=s.goals;s.goals={}}
+      s.plans=[createPlan(s.element,s.style,'預設方案',snapshot(s))];
+      activate(s,s.plans[0]);return s;
+    }
+    if(!Array.isArray(raw.plans)||!raw.plans.length)throw Error();
+    const ids=new Set(),names=new Set(),index=new Map(s.items.map(it=>[it.id,it]));
+    s.plans=raw.plans.map(p=>{
+      if(typeof p.id!=='string'||!/^p[a-z0-9]+$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||names.has(p.style+p.name.trim())||!ELEMENT_TYPES.includes(p.element)||!STYLES_BY_ELEMENT[p.element].some(t=>t.name===p.style))throw Error();
+      ids.add(p.id);names.add(p.style+p.name.trim());
+      function validated(v){
+        if(!v||!v.equipped||!v.locks||!v.goals||Object.values(v.goals).some(n=>!Number.isSafeInteger(n)||n<0)||sumGoals(v.goals)>40)throw Error();
+        const goals=decodeBackup({element:p.element,style:p.style,items:[],goals:v.goals}).goals;
+        const set={goals,equipped:{},locks:{}};
+        for(const {key} of DISPLAY_SLOTS){
+          if(index.has(v.equipped[key]))set.equipped[key]=v.equipped[key];
+          if(v.locks[key]===true)set.locks[key]=true;
+        }
+        cleanSet(set,p,index);return set;
+      }
+      const record={id:p.id,element:p.element,style:p.style,name:p.name.trim(),saved:validated(p.saved),draft:p.draft?validated(p.draft):null};
+      for(const k of ['created','updated','draftTime'])record[k]=Number.isFinite(Date.parse(p[k]))?new Date(p[k]).toISOString():clock();
+      if(raw.lastPlan?.[p.style]===p.id)s.lastPlan[p.style]=p.id;
+      if(raw.lastPlan?.[p.element]===p.id)s.lastPlan[p.element]=p.id;
+      return record;
+    });
+    if(raw.legacyGoals)s.legacyGoals=decodeBackup({element:s.element,style:s.style,items:[],goals:raw.legacyGoals}).goals;
+    const current=s.plans.find(t=>t.id===raw.activeId);
+    if(!current)throw Error();
+    activate(s,current);return s;
+  }
+  function showActive(){
+    ui('elementSelect').value=state.element;populateStyleSelect();
+    renderOverview();renderPlans();
+  }
+  function planChange(fn){
+    syncPlans();
+    const before=copy(state);
+    fn();
+    if(!persist()){state=before;showActive();return false}
+    showActive();return true;
+  }
+  function goPlan(id){
+    const p=planBy(id);
+    if(p&&planChange(()=>activate(state,p)))switchView('overview');
+  }
+  function changeStyle(element,style){
+    planChange(()=>{
+      let p=planBy(state.lastPlan[style])||state.plans.find(t=>t.style===style);
+      if(!p){p=createPlan(element,style,'預設方案',blankPlan(style));state.plans.push(p)}
+      activate(state,p);
+    });
+  }
+  function onElementChange(){
+    const e=ui('elementSelect').value;
+    changeStyle(e,planBy(state.lastPlan[e])?.style||STYLES_BY_ELEMENT[e][0].name);
+  }
+  function onStyleChange(){changeStyle(state.element,ui('styleSelect').value)}
+  function savePlan(id=state.activeId){
+    const p=planBy(id);
+    if(!p?.draft)return;
+    planChange(()=>{p.saved=copy(p.draft);p.draft=null;p.updated=clock()});
+  }
+  function discard(id=state.activeId){
+    const p=planBy(id);
+    if(!p?.draft||!confirm('放棄「'+p.name+'」的草稿並還原已儲存的方案？'))return;
+    planChange(()=>{p.draft=null;if(state.activeId===id)activate(state,p)});
+  }
+  function removePlan(id){
+    const p=planBy(id);
+    if(!confirm('刪除「'+p.style+'／'+p.name+'」與草稿？裝備會保留在裝備庫。'))return;
+    planChange(()=>{
+      state.plans=state.plans.filter(t=>t.id!==id);
+      if(state.lastPlan[p.style]===id)delete state.lastPlan[p.style];
+      if(state.activeId!==id)return;
+      let next=state.plans.find(t=>t.style===p.style)||state.plans[0];
+      if(!next){next=createPlan(p.element,p.style,'預設方案',blankPlan(p.style));state.plans.push(next)}
+      activate(state,next);
+    });
+  }
+  function createFromFilter(){
+    const style=ui('planFilter').value||state.style;
+    const element=ELEMENT_TYPES.find(e=>STYLES_BY_ELEMENT[e].some(t=>t.name===style));
+    const selected=planBy(state.lastPlan[style])||state.plans.find(t=>t.style===style);
+    planDialog('new',selected?.id||null,selected||{style,element});
+  }
+  function planDialog(mode,id=state.activeId,target=null){
+    const p=target||planBy(id),dlg=ui('planDialog');
+    ui('planTitle').textContent=p.style+' · '+({new:'新增方案',copy:'另存新方案',rename:'重新命名'})[mode];
+    ui('planName').value=mode==='rename'?p.name:mode==='copy'?p.name+' 副本':'';
+    ui('sourceBlock').hidden=mode!=='new'||!p.id;
+    ui('planSource').options[1].text='複製「'+(p.name||'')+'」的當前配裝、鎖定與目標（含草稿）';
+    ui('planSource').value='empty';
+    ui('planError').textContent='';
+    ui('planForm').onsubmit=e=>{
+      e.preventDefault();
+      const name=ui('planName').value.trim();
+      if(!name||state.plans.some(t=>t.style===p.style&&t.name===name&&(mode!=='rename'||t.id!==id))){
+        ui('planError').textContent=name?'這個流派已有同名方案。':'請輸入方案名稱。';return;
+      }
+      const ok=planChange(()=>{
+        if(mode==='rename'){p.name=name;p.updated=clock();return}
+        const from=mode==='copy'?'copy':ui('planSource').value;
+        const content=from==='empty'?blankPlan(p.style):from==='saved'?p.saved:p.draft||p.saved;
+        const added=createPlan(p.element,p.style,name,content);
+        state.plans.push(added);activate(state,added);
+      });
+      if(ok){dlg.close();if(mode!=='rename')switchView('overview')}
+    };
+    dlg.showModal();ui('planName').select();
+  }
+  function resetGoals(){
+    if(confirm('重設目前方案的目標？可在儲存前放棄草稿。')){
+      state.goals=copy(presets[state.style]||{});persist();renderOverview();
+    }
+  }
+  function renderPicker(){
+    const p=activePlan(),n=sumGoals(state.goals);
+    const list=ui('quickPlan');list.replaceChildren();
+    for(const t of state.plans.filter(t=>t.style===state.style))list.add(new Option(t.name+(t.draft?' · 草稿':''),t.id));
+    list.value=p.id;
+    ui('saveStatus').textContent=writeFailed||readFailed?'僅暫存於本頁':p.draft?'草稿已自動保存':'已儲存';
+    ui('commitPlan').disabled=ui('discardPlan').disabled=!p.draft;
+    ui('goalCount').textContent='已設定 '+n+' / 40 條　剩餘 '+(40-n)+' 條';
+    ui('resetGoals').textContent=presets[p.style]?'恢復流派預設值':'清空目標';
+    ui('goalKind').textContent=(n?'已自訂':'尚未設定')+(presets[p.style]?'':' · 流派預設值待提供');
+    ui('oldGoals').textContent=state.legacyGoals?'舊目標合計超過 40 條，請重新分配。原設定為 '+Object.entries(state.legacyGoals).filter(x=>x[1]).map(x=>x.join(' × ')).join('、'):'';
+  }
+  function renderPlans(){
+    const f=ui('planFilter'),container=ui('planList');
+    if(!f.options.length){
+      f.add(new Option('全部流派',''));
+      for(const t of Object.values(STYLES_BY_ELEMENT).flat())f.add(new Option(t.name,t.name));
+    }
+    ui('addFromPlans').textContent='＋ 新增 '+(f.value||state.style)+' 方案';
+    const matches=state.plans.filter(t=>!f.value||t.style===f.value);
+    ui('planTotal').textContent=matches.length+' 個方案';
+    const fmt=v=>new Date(v).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'});
+    container.innerHTML=matches.map(t=>{
+      const v=t.draft||t.saved,tot=getTotals(v.equipped),sum=sumGoals(v.goals);
+      const done=Object.entries(v.goals).reduce((n,[k,x])=>n+Math.min(x,tot[k]||0),0);
+      return `<article class="card planTile ${t.id===state.activeId?'current':''}">
+        <span class="tag">${t.style}</span> ${t.id===state.activeId?'使用中':''} ${t.draft?' · 有草稿':''}
+        <h3>${plainText(t.name)}</h3>
+        <div>穿戴 ${Object.keys(v.equipped).length}/8　${sum?'達成 '+done+'/'+sum+' 條':'尚未設定目標'}</div>
+        <progress value="${done}" max="${sum||1}"></progress>
+        <p class="muted">建立 ${fmt(t.created)}<br>儲存 ${fmt(t.updated)}${t.draft?'<br>草稿 '+fmt(t.draftTime):''}</p>
+        <div class="row">
+        <button class="btn btn-primary btn-sm" onclick="goPlan('${t.id}')">開啟</button>
+        ${t.draft?`<button class="btn btn-sm" onclick="savePlan('${t.id}')">儲存</button><button class="btn btn-sm" onclick="discard('${t.id}')">放棄草稿</button>`:''}
+        <button class="btn btn-sm" onclick="planDialog('copy','${t.id}')">複製</button>
+        <button class="btn btn-sm" onclick="planDialog('rename','${t.id}')">重新命名</button>
+        <button class="btn btn-danger btn-sm" onclick="removePlan('${t.id}')">刪除</button></div></article>`
+    }).join('')||'<p class="muted">此流派尚無方案，可從上方建立。</p>';
+  }
   function switchView(view) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + view).classList.add('active');
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    if(view==='plans'){ui('planFilter').value='';renderPlans()}
     if (view === 'overview') renderOverview();
     if (view === 'library') renderLibrary();
     if (view === 'reminders') renderReminders();
@@ -1792,7 +2020,8 @@ function localRead(img){
   }
 
   function deleteItem(id) {
-    if (!confirm('確定要刪除這件裝備嗎？')) return;
+    const affected=state.plans.filter(t=>[t.saved,t.draft].some(v=>v&&Object.values(v.equipped).includes(id))).map(t=>t.style+'／'+t.name);
+    if(!confirm('確定要刪除這件裝備嗎？'+(affected.length?'\n下列方案將移除此裝備並解除該欄位鎖定：\n'+affected.join('\n'):'')))return;
     if (document.getElementById('editItemId').value === id) resetForm();
     notifiedIds.delete(id);
     state.items = state.items.filter(x => x.id !== id);
@@ -1804,11 +2033,14 @@ function localRead(img){
   function getAllGoalKeys() {
     const weaponKeys = WEAPON_TYPES.map(w => getWeaponDmgName(w));
     const itemKeys = state.items.flatMap(it => it.affixes.map(a => getGoalKey(a)));
-    return Array.from(new Set([...DEFAULT_GOAL_KEYS, ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys]));
+    return Array.from(new Set([...DEFAULT_GOAL_KEYS,"小外","大無相","小無相",...ELEMENT_TYPES.map(e=>"小"+e), ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys]));
   }
 
   function updateGoal(key, val) { if (!Number.isSafeInteger(Number(val)) || Number(val)<0) { alert('目標請填入非負整數。'); renderOverview(); return; }
-    state.goals[key] = Number(val); persist(); renderOverview(); }
+    const n=Number(val);
+    if(sumGoals(state.goals)-(state.goals[key]||0)+n>40){alert('每個方案最多設定 40 條，請先減少其他目標。');renderOverview();return}
+    if(n)state.goals[key]=n;else delete state.goals[key];
+    persist();renderOverview(); }
 
   function getTotals(map = state.equipped) {
     const totals = {};
@@ -1885,6 +2117,7 @@ function localRead(img){
   function renderAll() { renderOverview(); renderLibrary(); checkDueReminders(); }
 
   function renderOverview() {
+    renderPicker();
     const totals = getTotals();
     const goalGrid = document.getElementById('goalProgressGrid');
     const activeGoals = Object.entries(state.goals).filter(([_, v]) => v > 0);
@@ -1906,7 +2139,7 @@ function localRead(img){
     document.getElementById('goalEditor').innerHTML = getAllGoalKeys().map(k => `
       <div style="flex:0 0 132px;min-width:120px;">
         <label style="font-size:0.77rem;font-weight:700;color:var(--text-muted);">${k}</label>
-        <input class="input" type="number" min="0" step="1" value="${state.goals[k] || 0}" onchange="updateGoal('${k}', this.value)" style="padding:6px 8px;" />
+        <input class="input" type="number" aria-label="${k}目標條數" min="0" max="${40-sumGoals(state.goals)+(state.goals[k]||0)}" step="1" value="${state.goals[k] || 0}" onchange="updateGoal('${k}', this.value)" style="padding:6px 8px;" />
       </div>
     `).join('');
 
@@ -2064,6 +2297,7 @@ function localRead(img){
 
   // ===== 備份匯出 / 匯入 =====
   function exportData() {
+    syncPlans();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -2078,15 +2312,15 @@ function localRead(img){
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const next = decodeBackup(JSON.parse(reader.result));
-        if (!confirm('即將以備份中的 ' + next.items.length + ' 件裝備取代目前資料。確定已保留原備份並繼續？')) return;
+        const next = readPlans(JSON.parse(reader.result));
+        if (!confirm('即將以備份中的 ' + next.items.length + ' 件裝備及 '+next.plans.length+' 個方案取代目前資料。確定已保留原備份並繼續？')) return;
         const previous = state, failed = readFailed;
-        state = next;
+        state = next;syncPlans();
         readFailed = false;
         reconcileGear();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         catch { state = previous; readFailed = failed; alert('無法寫入本機，已取消匯入並保留原資料。'); return; }
-        notifiedIds.clear();
+        writeFailed=false;notifiedIds.clear();
         resetForm();
         fillSelect('elementSelect', ELEMENT_TYPES, state.element);
         populateStyleSelect();
@@ -2117,7 +2351,10 @@ function localRead(img){
     return hrs > 0 ? `還有 ${hrs} 小時 ${mins} 分` : `還有 ${mins} 分鐘`;
   }
 
+  state=loadState();
   reconcileGear();
+  syncPlans();
+  if(!readFailed)persist();
   init();
   if (readFailed) alert('本機資料無法讀取，已暫停寫入以保護原資料。請檢查瀏覽器設定或匯入有效備份。');
 </script>

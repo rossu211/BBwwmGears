@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 V2.3.0 — 專屬配裝與轉律提醒助手</title>
+  <title>BB配裝器 V2.3.1 — 專屬配裝與轉律提醒助手</title>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -481,7 +481,21 @@
     #planForm input,#planForm select,.planHub select{min-width:0;width:100%}
     .mobile-nav button{font-size:.8rem;padding-inline:1px}
     @media(max-width:920px){.desktop-nav{display:none}.mobile-nav{display:grid}main{padding-bottom:105px}}
-  </style>
+   .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#view-rec{max-width:820px;margin:auto}
+#recFilters{gap:5px;flex-wrap:wrap}
+#recList details{border:1px solid var(--border-soft);border-radius:14px;margin-top:10px;background:white;padding:0 15px}
+#recList summary{cursor:pointer;padding:15px 0;font-weight:700}
+#recList small{float:right;color:#835327;font-weight:500}
+#recList table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+#recList th,#recList td{padding:7px 2px;border-bottom:1px solid var(--border-soft);text-align:center;white-space:normal}
+#recList th{text-align:left;width:40%;font-weight:500}
+#recList thead,#recList tbody tr:last-child{background:var(--bg-warm);font-weight:bold}
+#recList .diff td{color:#994509;background:#fff7df;font-weight:bold}
+#recList tfoot *{border-bottom:none}
+#recList button{margin:3px 0}
+@media(max-width:560px){#view-rec .card,#recList details{padding-inline:8px}#recList table{font-size:.8rem}#view-rec button{font-size:.76rem;padding:8px 4px}}
+</style>
 </head>
 <body>
 
@@ -490,7 +504,7 @@
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器 <small>V2.3.0</small></div>
+        <div>BB配裝器 <small>V2.3.1</small></div>
         <div class="brand-sub">專屬配裝與轉律提醒助手</div>
       </div>
     </div>
@@ -498,6 +512,7 @@
       <button class="nav-btn active" data-view="overview">配裝總覽</button>
       <button class="nav-btn" data-view="add">新增裝備</button>
       <button class="nav-btn" data-view="library">裝備庫</button>
+      <button class="nav-btn" data-view="rec">流派推薦</button>
       <button class="nav-btn" data-view="plans">我的方案</button>
       <button class="nav-btn" data-view="reminders">轉律提醒 <span class="badge-count" id="navRemindCount" style="display:none">0</span></button>
     </nav>
@@ -555,7 +570,8 @@
       <details style="margin-top:14px;">
         <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:var(--text-muted);">編輯畢業詞條目標數量</summary>
         <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);">
-          <button class="btn btn-sm" id="resetGoals" onclick="resetGoals()" style="margin-bottom:10px"></button>
+          <button class="btn btn-sm btn-primary" onclick="switchView('rec');renderRec(state.element,state.style)">查看流派推薦</button>
+<button class="btn btn-sm" id="resetGoals"  onclick="resetGoals()" style="margin-bottom:10px"></button>
           <div id="goalEditor" class="row"></div>
           <p class="muted" style="margin:8px 0 0;">舊版小數目標向上取整，同一武器的增傷與增效目標取較高值。目標數量設為 0 的詞條不會列入推薦比對，但仍會顯示在裝備中。</p>
         </div>
@@ -689,6 +705,7 @@
       <div id="reminderList"></div>
     </div>
   </section>
+<section class="view" id="view-rec"><div class="card"><div class="card-title">流派推薦 <span class="tag">12 流派 · 36 套</span></div><div class="row" id="recFilters"></div><div id="recList"></div></div></section>
 <section class="view" id="view-plans">
     <div class="card"><div class="card-title">我的方案 <span id="planTotal" class="tag"></span></div>
     <div class="row"><select class="select" style="max-width:240px" aria-label="篩選流派" id="planFilter" onchange="renderPlans()"></select>
@@ -702,7 +719,7 @@
   <h3 id="planTitle"></h3>
   <label for="planName">方案名稱</label><input class="input" id="planName" required placeholder="例如：主力副本裝" autocomplete="off">
   <div id="sourceBlock"><label for="planSource">初始內容</label><select class="select" id="planSource">
-  <option value="empty">空白裝備與流派預設目標（未提供時留空）</option>
+  <option value="empty">空白裝備與目標</option>
   <option value="copy">複製當前配裝、鎖定與目標（含草稿）</option>
   <option value="saved">複製上次正式儲存的內容</option></select></div>
   <p class="growth excess" id="planError" role="alert"></p>
@@ -713,7 +730,8 @@
   <button class="active" data-view="overview" onclick="switchView('overview')">總覽</button>
   <button data-view="add" onclick="switchView('add')">+ 新增</button>
   <button data-view="library" onclick="switchView('library')">裝備庫</button>
-  <button data-view="plans" onclick="switchView('plans')">方案</button>
+  <button data-view="rec" onclick="switchView('rec')">推薦</button>
+  <button data-view="plans"  onclick="switchView('plans')">方案</button>
   <button data-view="reminders" onclick="switchView('reminders')">提醒<span class="badge-count" id="mobRemindCount" style="display:none;position:absolute;top:2px;right:14px;">0</span></button>
 </nav>
 
@@ -787,6 +805,14 @@
   function formatAffixLabel(affix) {
     return (isElementAffix(affix.name) && affix.element) ? affix.name.replace('屬攻', affix.element) : affix.name;
   }
+  // 只在方案統計及總覽換算，裝備庫、轉律與餵養比對保留原名稱。
+  function schemeKey(key,element){
+    return key==='大無相'||key==='小無相'?key[0]+element:key;
+  }
+  function schemeLabel(a){
+    const raw=formatAffixLabel(a),effective=schemeKey(raw,state.element);
+    return raw===effective?raw:raw+' → '+effective;
+  }
   function getGoalKey(affix) { return formatAffixLabel(affix); }
 
   const DEFAULT_GOAL_KEYS = [
@@ -854,6 +880,13 @@
       const weapon = WEAPON_TYPES.find(w=>key===w+'武學增效'||key===w+'武學增傷');
       const name = weapon ? getWeaponDmgName(weapon) : key;
       goals[name] = Math.max(goals[name]||0,Math.ceil(v));
+    }
+    // 合併舊目標時保留總條數，避免新舊鍵重複計算。
+    for(const raw of ['大無相','小無相']){
+      if(!Object.hasOwn(goals,raw))continue;
+      const key=schemeKey(raw,p.element);
+      if(goals[raw])goals[key]=(goals[key]||0)+goals[raw];
+      delete goals[raw];
     }
     const items = p.items.map(it => {
       if (typeof it.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(it.id) || ids.has(it.id)
@@ -967,7 +1000,62 @@
   }
 
   // 方案只記錄裝備 ID，裝備本身由整個裝備庫共用。
-  const presets={}; // 各流派的正式目標待提供
+  const recommendations=[];
+function addRec(style,type,name,stats,weapons=[]){
+ const goals={...stats};
+ for(const w of weapons)goals[getWeaponDmgName(w)]=1;
+ goals[style==='牽絲·霖'?'全奇術增傷':'全武學增傷']=2;
+ goals.首領增傷=2;
+ recommendations.push({style,element:style.slice(0,2),type,name,goals});
+}
+for(const s of ['虹','影','霆'])for(const n of [0,1]){
+ const 意=(s==='影'?5:6)-n,勢=7+n*2;
+ addRec('鳴金·'+s,'大外',勢+'勢'+意+'意',{大外:12-n,勁:s==='影'?6:5,勢,會意:意,大鳴金:5},[s==='霆'?'槍':'劍']);
+}
+for(const n of [0,1]){
+ const y=n?'所恨斷石':'易水歌',l=n?'所恨':'易水歌',c=n?'大唐歌':'所恨',v=n?'三窮':'斷石',z=n?'斷石':'易水歌',j=n?'純唐':'雙切',w=[n?'橫刀':'陌刀'];
+ addRec('牽絲·玉','大外',y,{大外:12,勁:10,會心:8,敏:2,精準:2-n,...(n?{勢:1}:{})},['傘','扇']);
+ addRec('牽絲·玉','小外',y,{小外:12,敏:8,會心:6,精準:2-n,大牽絲:6+n},['傘','扇']);
+ addRec('牽絲·霖','大外',l,{大外:12,勁:10,會心:6,精準:3-n,敏:3,小外:1,勢:1+n});
+ addRec('牽絲·霖','小外',l,{小外:12,敏:8,會心:4,精準:3-n,大牽絲:8+n},['扇']);
+ addRec('牽絲·翊','小外',y,{小外:12,敏:8,會心:6,精準:3-n,大牽絲:6+n},['鼓']);
+ addRec('破竹·塵','小外',c,{小外:12,敏:8,會心:6,精準:2+n,大破竹:7-n},['傘']);
+ addRec('破竹·塵','大外',c,{大外:12,勁:10,敏:3-n,會心:8,精準:2+n},['傘']);
+ addRec('破竹·鳶','小外',v,{小外:12,敏:8,會心:6,精準:2+n,大破竹:7-2*n,...(n?{會意:1}:{})},['拳甲']);
+ addRec('破竹·鳶','大外',v,{大外:12,勁:9-n,敏:4-n,勢:1,會心:7+n,精準:2+n},['拳甲']);
+ addRec('破竹·樽','小外',z,{小外:12,敏:8,會心:6,精準:3-n,大破竹:5+n},['雙刀','拳甲']);
+ addRec('破竹·樽','大外',z,{大外:12,勁:8+n,會心:8,敏:3,精準:3-n},['雙刀','拳甲']);
+ addRec('裂石·鈞','小外',j,{小外:12,敏:8,會心:4,精準:2,大裂石:8,小裂石:1},w);
+ addRec('裂石·鈞','大外',j,{大外:12,勁:10,會心:6,精準:2,敏:3,小外:2},w);
+}
+addRec('牽絲·翊','大外','',{大外:12,勁:10,會心:8,精準:3,敏:2},['鼓']);
+addRec('破竹·風','小外','',{小外:12,敏:8,會心:4,精準:2,大破竹:8},['雙刀','繩標']);
+addRec('破竹·風','大外','',{大外:12,勁:10,會心:6,精準:2,敏:3,小外:1},['雙刀','繩標']);
+addRec('裂石·威','大外','',{大外:12,勁:8,勢:1,會心:6,會意:2,精準:2,大裂石:4},['陌刀']);
+const recLabels={全武學增傷:'全武學增效',傘武學增傷:'傘武學增效',拳甲武學增傷:'手甲武學增傷',鼓武學增傷:'舞綾鼓武學增傷',繩標武學增傷:'繩鏢武學增傷',首領增傷:'對首領單位增傷'};
+function useRec(i,create){
+ const r=recommendations[i];
+ if(create)return planDialog('new',null,{...r,recommendation:r.goals});
+ if(state.style===r.style&&confirm('以「'+r.type+' '+r.name+'」取代「'+activePlan().name+'」的目標草稿？裝備與鎖定會保留。')&&planChange(()=>state.goals=copy(r.goals)))switchView('overview');
+}
+function recTable(style,type){
+ const list=recommendations.filter(r=>r.style===style&&r.type===type);
+ const keys=[...new Set(list.flatMap(r=>Object.keys(r.goals)))].sort((a,b)=>Number(a.includes('增'))-Number(b.includes('增')));
+ const cols=fn=>list.map(r=>'<td>'+fn(r,recommendations.indexOf(r))+'</td>').join('');
+ return '<table><thead><tr><th>目標詞條</th>'+cols(r=>r.name||type)+'</tr></thead><tbody>'+keys.map(k=>'<tr class="'+(list.some(r=>r.goals[k]!==list[0].goals[k])?'diff':'')+'"><th>'+(recLabels[k]||k)+'</th>'+cols(r=>r.goals[k]||'—')+'</tr>').join('')+'<tr><th>合計</th>'+cols(r=>Object.values(r.goals).reduce((a,b)=>a+b,0))+'</tr></tbody><tfoot><tr><th></th>'+cols((r,i)=>(style===state.style?'<button class="btn btn-sm btn-primary" onclick="useRec('+i+',false)">套用目標</button>':'')+'<button class="btn btn-sm" onclick="useRec('+i+',true)">新建方案</button>')+'</tr></tfoot></table>';
+}
+function renderRec(filter='全部',focus=''){
+ ui('recFilters').innerHTML=['全部',...Object.keys(STYLES_BY_ELEMENT)].map(e=>`<button class="btn btn-sm ${filter===e?'btn-primary':''}" onclick="renderRec('${e}')">${e}</button>`).join('');
+ ui('recList').innerHTML=Object.values(STYLES_BY_ELEMENT).flat().map(({name:s})=>{
+ if(filter!=='全部'&&!s.startsWith(filter))return '';
+ const items=recommendations.filter(r=>r.style===s), types=[...new Set(items.map(r=>r.type))];
+ return `<details ${focus===s?'open':''}><summary>${s} <small>${items.length} 套 ${s===state.style?' · 目前流派':''}</small></summary>
+ <div class="row">${types.map((t,i)=>`<button class="btn btn-sm ${i?'':'btn-primary'}" onclick="this.parentNode.querySelector('.btn-primary').classList.remove('btn-primary');this.classList.add('btn-primary');this.parentNode.nextElementSibling.innerHTML=recTable('${s}','${t}')">${t}${!i&&types.length>1?' ★ 推薦':''}</button>`).join('')}</div><div>${recTable(s,types[0])}</div></details>`;
+ }).join('');
+ if(focus)ui('recList').querySelector('[open]').scrollIntoView({block:'center'});
+}
+
+const presets={};
   const copy=structuredClone;
   const clock=()=>new Date().toISOString();
   const sumGoals=g=>Object.values(g).reduce((a,b)=>a+b,0);
@@ -1012,13 +1100,31 @@
     p.draft=signature(next)===signature(p.saved)?null:next;
   }
   // 相容舊版。超出上限的目標原樣留存為參考，不擅自刪減特定詞條。
+  // 武器專屬目標依方案的主副武器決定，全武學增傷不受限。
+  function styleWeapons(plan){
+    const {main,sub}=getStyleConfig(plan.element,plan.style);
+    return [...new Set([main,sub])];
+  }
+  function allowedGoal(k,plan){
+    const weapon=WEAPON_TYPES.find(w=>k===w+'武學增傷'||k===w+'武學增效');
+    return !weapon || (styleWeapons(plan).includes(weapon)&&k===getWeaponDmgName(weapon));
+  }
+  function filterOldGoals(goals,plan,archive,source){
+    for(const k of Object.keys(goals)){
+      if(allowedGoal(k,plan))continue;
+      if(goals[k])archive.push({source,key:k,count:goals[k]});
+      delete goals[k];
+    }
+  }
   function readPlans(raw){
     const s=decodeBackup(raw);
     s.lastPlan={};
     if(!Object.hasOwn(raw,'plans')){
+      const archive=[];
+      filterOldGoals(s.goals,s,archive,'saved');
       if(sumGoals(s.goals)>40){s.legacyGoals=s.goals;s.goals={}}
       s.plans=[createPlan(s.element,s.style,'預設方案',snapshot(s))];
-      activate(s,s.plans[0]);return s;
+      s.plans[0].inactiveWeaponGoals=archive;activate(s,s.plans[0]);return s;
     }
     if(!Array.isArray(raw.plans)||!raw.plans.length)throw Error();
     const ids=new Set(),names=new Set(),index=new Map(s.items.map(it=>[it.id,it]));
@@ -1036,6 +1142,10 @@
         cleanSet(set,p,index);return set;
       }
       const record={id:p.id,element:p.element,style:p.style,name:p.name.trim(),saved:validated(p.saved),draft:p.draft?validated(p.draft):null};
+      const archive=Array.isArray(p.inactiveWeaponGoals)?p.inactiveWeaponGoals.filter(a=>a&&typeof a.key==='string'&&Number.isSafeInteger(a.count)):[];
+      filterOldGoals(record.saved.goals,p,archive,'saved');
+      if(record.draft)filterOldGoals(record.draft.goals,p,archive,'draft');
+      record.inactiveWeaponGoals=archive;
       for(const k of ['created','updated','draftTime'])record[k]=Number.isFinite(Date.parse(p[k]))?new Date(p[k]).toISOString():clock();
       if(raw.lastPlan?.[p.style]===p.id)s.lastPlan[p.style]=p.id;
       if(raw.lastPlan?.[p.element]===p.id)s.lastPlan[p.element]=p.id;
@@ -1118,7 +1228,7 @@
       const ok=planChange(()=>{
         if(mode==='rename'){p.name=name;p.updated=clock();return}
         const from=mode==='copy'?'copy':ui('planSource').value;
-        const content=from==='empty'?blankPlan(p.style):from==='saved'?p.saved:p.draft||p.saved;
+        const content=p.recommendation?{...blankPlan(p.style),goals:copy(p.recommendation)}:from==='empty'?blankPlan(p.style):from==='saved'?p.saved:p.draft||p.saved;
         const added=createPlan(p.element,p.style,name,content);
         state.plans.push(added);activate(state,added);
       });
@@ -1140,7 +1250,7 @@
     ui('commitPlan').disabled=ui('discardPlan').disabled=!p.draft;
     ui('goalCount').textContent='已設定 '+n+' / 40 條　剩餘 '+(40-n)+' 條';
     ui('resetGoals').textContent=presets[p.style]?'恢復流派預設值':'清空目標';
-    ui('goalKind').textContent=(n?'已自訂':'尚未設定')+(presets[p.style]?'':' · 流派預設值待提供');
+    ui('goalKind').textContent=(n?'已自訂':'尚未設定');
     ui('oldGoals').textContent=state.legacyGoals?'舊目標合計超過 40 條，請重新分配。原設定為 '+Object.entries(state.legacyGoals).filter(x=>x[1]).map(x=>x.join(' × ')).join('、'):'';
   }
   function renderPlans(){
@@ -1154,7 +1264,7 @@
     ui('planTotal').textContent=matches.length+' 個方案';
     const fmt=v=>new Date(v).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'});
     container.innerHTML=matches.map(t=>{
-      const v=t.draft||t.saved,tot=getTotals(v.equipped),sum=sumGoals(v.goals);
+      const v=t.draft||t.saved,tot=getTotals(v.equipped,t.element),sum=sumGoals(v.goals);
       const done=Object.entries(v.goals).reduce((n,[k,x])=>n+Math.min(x,tot[k]||0),0);
       return `<article class="card planTile ${t.id===state.activeId?'current':''}">
         <span class="tag">${t.style}</span> ${t.id===state.activeId?'使用中':''} ${t.draft?' · 有草稿':''}
@@ -1174,7 +1284,7 @@
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + view).classList.add('active');
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-    if(view==='plans'){ui('planFilter').value='';renderPlans()}
+    if(view==='rec')renderRec();if(view==='plans'){ui('planFilter').value='';renderPlans()}
     if (view === 'overview') renderOverview();
     if (view === 'library') renderLibrary();
     if (view === 'reminders') renderReminders();
@@ -2031,23 +2141,23 @@ function localRead(img){
   }
 
   function getAllGoalKeys() {
-    const weaponKeys = WEAPON_TYPES.map(w => getWeaponDmgName(w));
-    const itemKeys = state.items.flatMap(it => it.affixes.map(a => getGoalKey(a)));
-    return Array.from(new Set([...DEFAULT_GOAL_KEYS,"小外","大無相","小無相",...ELEMENT_TYPES.map(e=>"小"+e), ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys]));
+    const weaponKeys = styleWeapons(state).map(w => getWeaponDmgName(w));
+    const itemKeys = state.items.flatMap(it => it.affixes.map(a => schemeKey(getGoalKey(a),state.element)));
+    return Array.from(new Set([...DEFAULT_GOAL_KEYS,"小外",...ELEMENT_TYPES.map(e=>"小"+e), ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys])).filter(k=>allowedGoal(k,state));
   }
 
-  function updateGoal(key, val) { if (!Number.isSafeInteger(Number(val)) || Number(val)<0) { alert('目標請填入非負整數。'); renderOverview(); return; }
+  function updateGoal(key, val) { key=schemeKey(key,state.element); if(!allowedGoal(key,state))return; if (!Number.isSafeInteger(Number(val)) || Number(val)<0) { alert('目標請填入非負整數。'); renderOverview(); return; }
     const n=Number(val);
     if(sumGoals(state.goals)-(state.goals[key]||0)+n>40){alert('每個方案最多設定 40 條，請先減少其他目標。');renderOverview();return}
     if(n)state.goals[key]=n;else delete state.goals[key];
     persist();renderOverview(); }
 
-  function getTotals(map = state.equipped) {
+  function getTotals(map = state.equipped, element = state.element) {
     const totals = {};
     DISPLAY_SLOTS.forEach(ds => {
       const item = state.items.find(x => x.id === map[ds.key]);
       if (!item) return;
-      item.affixes.slice(0,5).forEach(a => { const k = getGoalKey(a); totals[k] = (totals[k] || 0) + 1; });
+      item.affixes.slice(0,5).forEach(a => { const k = schemeKey(getGoalKey(a),element); totals[k] = (totals[k] || 0) + 1; });
     });
     return totals;
   }
@@ -2130,7 +2240,7 @@ function localRead(img){
           const statusText = cur === target ? '達標' : (cur > target ? `溢出 ${Math.round((cur - target) * 10) / 10}` : `缺 ${Math.round((target - cur) * 10) / 10}`);
           return `
             <div class="stat-pill ${cls}">
-              <div class="stat-head"><span>${name}</span><span>${cur}/${target} 條（${statusText}）</span></div>
+              <div class="stat-head"><span>${recLabels[name]||name}</span><span>${cur}/${target} 條（${statusText}）</span></div>
               <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
             </div>
           `;
@@ -2138,8 +2248,8 @@ function localRead(img){
 
     document.getElementById('goalEditor').innerHTML = getAllGoalKeys().map(k => `
       <div style="flex:0 0 132px;min-width:120px;">
-        <label style="font-size:0.77rem;font-weight:700;color:var(--text-muted);">${k}</label>
-        <input class="input" type="number" aria-label="${k}目標條數" min="0" max="${40-sumGoals(state.goals)+(state.goals[k]||0)}" step="1" value="${state.goals[k] || 0}" onchange="updateGoal('${k}', this.value)" style="padding:6px 8px;" />
+        <label style="font-size:0.77rem;font-weight:700;color:var(--text-muted);">${recLabels[k]||k}</label>
+        <input class="input" type="number" aria-label="${recLabels[k]||k}目標條數" min="0" max="${40-sumGoals(state.goals)+(state.goals[k]||0)}" step="1" value="${state.goals[k] || 0}" onchange="updateGoal('${k}', this.value)" style="padding:6px 8px;" />
       </div>
     `).join('');
 
@@ -2168,7 +2278,7 @@ function localRead(img){
           </select>
           <div class="slot-tags">
             ${curItem
-              ? curItem.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : '')}">${a.transferred ? '[轉] ' : ''}${formatAffixLabel(a)} ${a.count}${a.percent?'%':''} · 滿值率 ${quality(a,curItem.cheng)}</span>`).join('')
+              ? curItem.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : '')}">${a.transferred ? '[轉] ' : ''}${schemeLabel(a)} ${a.count}${a.percent?'%':''} · 滿值率 ${quality(a,curItem.cheng)}</span>`).join('')
               : `<span class="muted">${cands.length === 0 ? '裝備庫尚無此部位/武器裝備' : '請點選或一鍵推薦配裝'}</span>`}
           </div>
           ${curItem && curItem.needTransfer && !curItem.transferDone

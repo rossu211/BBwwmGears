@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 — 專屬配裝與轉律提醒助手</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <title>BB配裝器 V2.1 — 專屬配裝與轉律提醒助手</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -446,7 +446,7 @@
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器</div>
+        <div>BB配裝器 <small>V2.1</small></div>
         <div class="brand-sub">專屬配裝與轉律提醒助手</div>
       </div>
     </div>
@@ -697,27 +697,18 @@
     '大鳴金', '大牽絲', '大破竹', '大裂石'
   ];
 
+  let readFailed = false;
   let state = loadState();
-  let currentImageDataUrl = '';
+  let currentImageDataUrl = '', imageRevision = 0;
   let notifiedIds = new Set();
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bb_gear_builder_v5');
       if (raw) {
-        const p = JSON.parse(raw);
-        const element = ELEMENT_TYPES.includes(p.element) ? p.element : '牽絲';
-        const styleCfg = getStyleConfig(element, p.style);
-        return {
-          element,
-          style: styleCfg.name,
-          goals: p.goals || { '大外': 6, '全武學增傷': 2, '全奇術增傷': 2, '會心': 4, '精準': 2 },
-          items: Array.isArray(p.items) ? p.items.map(normalizeItem) : [],
-          equipped: p.equipped || {},
-          locks: p.locks || {}
-        };
+        return decodeBackup(JSON.parse(raw), false);
       }
-    } catch (e) {}
+    } catch (e) { readFailed = true; }
     return {
       element: '牽絲',
       style: '牽絲·玉',
@@ -739,12 +730,12 @@
       const cur = raw[i];
       if (i === 0) {
         const name = pPool.includes(cur?.name) ? cur.name : pPool[0];
-        affixes.push({ name, element: '', count: Number(cur?.count) || 1, transferred: !!cur?.transferred });
+        affixes.push({ name, element: '', count: Number(cur?.count ?? 1), transferred: !!cur?.transferred });
       } else {
-        const used = new Set(affixes.slice(1).map(x => x.name));
-        let name = sPool.includes(cur?.name) && !used.has(cur.name) ? cur.name : (sPool.find(x => !used.has(x)) || sPool[0]);
+        const used = new Set(affixes.slice(1).map(formatAffixLabel));
+        let name = sPool.includes(cur?.name) && !used.has(formatAffixLabel(cur)) ? cur.name : (sPool.find(x => !used.has(x)) || sPool[0]);
         const elem = isElementAffix(name) ? (ELEMENT_TYPES.includes(cur?.element) ? cur.element : '鳴金') : '';
-        affixes.push({ name, element: elem, count: Number(cur?.count) || 1, transferred: !!cur?.transferred });
+        affixes.push({ name, element: elem, count: Number(cur?.count ?? 1), transferred: !!cur?.transferred });
       }
     }
     return { ...it, slot, weaponType, affixes };
@@ -754,7 +745,67 @@
     return `${it.slot}${it.weaponType ? '・' + it.weaponType : ''} #${String(it.id).slice(-4)}`;
   }
 
-  function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  // 讀取前先驗證，避免損壞的備份覆蓋現有資料。
+  function decodeBackup(p, strict = true) {
+    const valid = x => Number.isFinite(x) && x >= 0;
+    const record = x => x && typeof x === 'object' && !Array.isArray(x);
+    const ids = new Set();
+    if (!Array.isArray(p.items) || !record(p.goals) || !ELEMENT_TYPES.includes(p.element)
+      || !STYLES_BY_ELEMENT[p.element].some(s => s.name === p.style)) throw Error();
+    for (const [key,v] of Object.entries(p.goals)) {
+      if (!/^[\p{Script=Han}A-Za-z0-9· +%_-]{1,64}$/u.test(key) || !valid(v)) throw Error();
+    }
+    const items = p.items.map(it => {
+      if (typeof it.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(it.id) || ids.has(it.id)
+        || !SLOTS.includes(it.slot) || (it.slot === '武器' && !WEAPON_TYPES.includes(it.weaponType))
+        || !Array.isArray(it.affixes) || it.affixes.length !== 5
+        || it.affixes.some(a => !valid(a.count))
+        || (it.transferTime && (typeof it.transferTime !== 'string' || !Number.isFinite(Date.parse(it.transferTime))))
+        || (it.transferNote != null && typeof it.transferNote !== 'string')) throw Error();
+      ids.add(it.id);
+      const item = normalizeItem(it);
+      if (strict && item.affixes.some((a,i)=>a.name !== it.affixes[i].name ||
+        (isElementAffix(a.name) && a.element !== it.affixes[i].element))) throw Error();
+      return item;
+    });
+    const equipped = {}, locks = {};
+    for (const {key} of DISPLAY_SLOTS) {
+      if (ids.has(p.equipped?.[key])) equipped[key] = p.equipped[key];
+      if (p.locks?.[key] === true) locks[key] = true;
+    }
+    return {element:p.element,style:p.style,goals:p.goals,items,equipped,locks};
+  }
+
+  function plainText(value) {
+    const el = document.createElement('span');
+    el.textContent = value;
+    return el.innerHTML;
+  }
+
+  // 保留相容且有效的鎖定裝備，每件實體裝備只能穿戴一次。
+  function reconcileGear() {
+    const seen = new Set();
+    const slots = [...DISPLAY_SLOTS].sort((a,b)=>Number(!!state.locks[b.key])-Number(!!state.locks[a.key]));
+    for (const ds of slots) {
+      const id = state.equipped[ds.key];
+      if (!id || seen.has(id) || !getCandidatesForSlot(ds).some(it=>it.id===id)) {
+        delete state.equipped[ds.key];
+        delete state.locks[ds.key];
+      } else seen.add(id);
+    }
+  }
+
+  function persist() {
+    reconcileGear();
+    try {
+      if (readFailed) throw Error();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      alert('無法寫入本機，變更僅保留在本頁。離開前請匯出備份。');
+      return false;
+    }
+  }
 
   function init() {
     document.querySelectorAll('.desktop-nav .nav-btn').forEach(btn => {
@@ -784,7 +835,6 @@
     });
 
     renderAll();
-    checkDueReminders();
     setInterval(checkDueReminders, 60000);
   }
 
@@ -862,7 +912,8 @@
       const isPrimary = i === 0;
       const pool = isPrimary ? pPool : sPool;
       const prev = preset?.[i];
-      const chosenName = pool.includes(prev?.name) ? prev.name : pool[0];
+      const used = Array.from(container.querySelectorAll('.affix-name')).slice(1).map(el => el.value);
+      const chosenName = pool.includes(prev?.name) ? prev.name : (isPrimary ? pool[0] : pool.find(n => !used.includes(n)));
       const showElem = !isPrimary && isElementAffix(chosenName);
       const chosenElem = ELEMENT_TYPES.includes(prev?.element) ? prev.element : '鳴金';
       const chosenCount = prev?.count ?? 1;
@@ -920,8 +971,11 @@
   // ===== 圖片前處理與 OCR 解析 =====
   function handleImageUpload(e) { const file = e.target.files?.[0]; if (file) loadImageFile(file); }
   function loadImageFile(file) {
+    if (!file) return;
+    const revision = ++imageRevision;
     const reader = new FileReader();
     reader.onload = () => {
+      if (revision !== imageRevision) return;
       currentImageDataUrl = reader.result;
       document.getElementById('previewImg').src = currentImageDataUrl;
       document.getElementById('previewWrap').style.display = 'flex';
@@ -930,7 +984,12 @@
     };
     reader.readAsDataURL(file);
   }
-  function clearImage() { currentImageDataUrl = ''; document.getElementById('imgInput').value = ''; document.getElementById('previewWrap').style.display = 'none'; }
+  function clearImage() {
+    imageRevision++;
+    document.getElementById('ocrStatus').style.display = 'none';
+    document.getElementById('ocrRawBox').style.display = 'none';
+    document.getElementById('ocrRawText').value = '';
+    currentImageDataUrl = ''; document.getElementById('imgInput').value = ''; document.getElementById('previewWrap').style.display = 'none'; }
 
   function preprocessForOCR(dataUrl) {
     return new Promise((resolve) => {
@@ -960,6 +1019,7 @@
 
   async function runOCR() {
     if (!currentImageDataUrl) return;
+    const revision = ++imageRevision;
     const status = document.getElementById('ocrStatus');
     const rawBox = document.getElementById('ocrRawBox');
     const rawText = document.getElementById('ocrRawText');
@@ -974,17 +1034,19 @@
       const processedUrl = await preprocessForOCR(currentImageDataUrl);
       const result = await Tesseract.recognize(processedUrl, 'chi_tra+eng', {
         logger: m => {
-          if (m.status === 'recognizing text') {
+          if (revision === imageRevision && m.status === 'recognizing text') {
             status.textContent = `辨識中：${Math.round((m.progress || 0) * 100)}%`;
           }
         }
       });
+      if (revision !== imageRevision) return;
       const text = (result.data?.text || '').trim();
       rawBox.style.display = 'block';
       rawText.value = text || '（未辨識到文字）';
       const parsed = parseGameScreenshotOCR(text);
       status.textContent = parsed.summary;
     } catch {
+      if (revision !== imageRevision) return;
       status.textContent = 'OCR 辨識失敗，請對照圖片手動輸入。';
     }
   }
@@ -1132,6 +1194,9 @@
 
   // ===== CRUD 與配裝推薦 =====
   function saveItem() {
+    if ([...document.querySelectorAll('.affix-count')].some(el=>!Number.isFinite(el.valueAsNumber) || el.valueAsNumber < 0)) {
+      alert('請填入所有詞條數值，數值不可為負數。'); return;
+    }
     if (!validateSecondaryDuplicates()) { alert('第 2～5 條詞條不能重複，請先調整！'); return; }
     const id = document.getElementById('editItemId').value || ('itm_' + Date.now());
     const slot = document.getElementById('itemSlot').value;
@@ -1143,9 +1208,12 @@
     const transferTime = needTransfer ? document.getElementById('transferTime').value : '';
     const transferNote = needTransfer ? document.getElementById('transferNote').value.trim() : '';
 
+    if (needTransfer && !Number.isFinite(Date.parse(transferTime))) { alert('請設定轉律提醒日期與時間。'); return; }
     const newItem = { id, slot, weaponType, affixes, needTransfer, transferTime, transferNote, transferDone: false };
     const idx = state.items.findIndex(x => x.id === id);
-    if (idx >= 0) { newItem.transferDone = state.items[idx].transferDone || false; state.items[idx] = newItem; }
+    if (idx >= 0) { const old = state.items[idx];
+      newItem.transferDone = !!(needTransfer && old.transferDone && old.transferTime === transferTime && old.transferNote === transferNote);
+      if (!newItem.transferDone) notifiedIds.delete(id); state.items[idx] = newItem; }
     else { state.items.unshift(newItem); }
 
     persist();
@@ -1155,6 +1223,7 @@
   }
 
   function resetForm() {
+    clearImage();
     document.getElementById('editItemId').value = '';
     document.getElementById('formTitle').textContent = '新增裝備';
     document.getElementById('needTransfer').checked = false;
@@ -1167,6 +1236,7 @@
   function editItem(id) {
     const it = state.items.find(x => x.id === id);
     if (!it) return;
+    clearImage();
     switchView('add');
     document.getElementById('editItemId').value = it.id;
     document.getElementById('formTitle').textContent = '編輯裝備';
@@ -1182,6 +1252,8 @@
 
   function deleteItem(id) {
     if (!confirm('確定要刪除這件裝備嗎？')) return;
+    if (document.getElementById('editItemId').value === id) resetForm();
+    notifiedIds.delete(id);
     state.items = state.items.filter(x => x.id !== id);
     Object.keys(state.equipped).forEach(k => { if (state.equipped[k] === id) delete state.equipped[k]; });
     persist();
@@ -1227,9 +1299,12 @@
   }
 
   function runAutoBuild() {
+    reconcileGear();
     const working = { ...state.equipped };
+    const available = ds => getCandidatesForSlot(ds).filter(c =>
+      !DISPLAY_SLOTS.some(other => other.key !== ds.key && working[other.key] === c.id));
     DISPLAY_SLOTS.forEach(ds => {
-      const cands = getCandidatesForSlot(ds);
+      const cands = available(ds);
       if (state.locks[ds.key]) return;
       if (!cands.some(c => c.id === working[ds.key])) working[ds.key] = cands[0]?.id || '';
     });
@@ -1248,7 +1323,7 @@
       let improved = false;
       DISPLAY_SLOTS.forEach(ds => {
         if (state.locks[ds.key]) return;
-        const cands = getCandidatesForSlot(ds);
+        const cands = available(ds);
         if (cands.length === 0) return;
         let bestId = working[ds.key];
         let bestScore = scoreBuild(calcTotals(working));
@@ -1267,12 +1342,15 @@
     renderOverview();
   }
 
-  function toggleLock(slotKey) { state.locks[slotKey] = !state.locks[slotKey]; persist(); renderOverview(); }
+  function toggleLock(slotKey) { if (!state.equipped[slotKey]) return; state.locks[slotKey] = !state.locks[slotKey]; persist(); renderOverview(); }
   function clearLocks() { state.locks = {}; persist(); renderOverview(); }
-  function manualEquip(slotKey, itemId) { state.equipped[slotKey] = itemId; persist(); renderOverview(); }
+  function manualEquip(slotKey, itemId) {
+    if (state.locks[slotKey] || (itemId && DISPLAY_SLOTS.some(d=>d.key!==slotKey && state.equipped[d.key]===itemId))) {
+      renderOverview(); return;
+    } state.equipped[slotKey] = itemId; persist(); renderOverview(); }
 
   // ===== 畫面渲染 =====
-  function renderAll() { renderOverview(); renderLibrary(); renderReminders(); }
+  function renderAll() { renderOverview(); renderLibrary(); checkDueReminders(); }
 
   function renderOverview() {
     const totals = getTotals();
@@ -1312,11 +1390,11 @@
         <div class="slot-card ${locked ? 'locked' : ''}">
           <div class="slot-head">
             <span>${ds.label}${suffix}</span>
-            <button class="btn btn-sm" onclick="toggleLock('${ds.key}')">${locked ? '已鎖定' : '鎖定'}</button>
+            <button class="btn btn-sm" ${curItem ? '' : 'disabled'} onclick="toggleLock('${ds.key}')">${locked ? '已鎖定' : '鎖定'}</button>
           </div>
-          <select class="select" onchange="manualEquip('${ds.key}', this.value)" style="padding:7px 9px;font-size:0.86rem;">
+          <select class="select" ${locked ? 'disabled' : ''} onchange="manualEquip('${ds.key}', this.value)" style="padding:7px 9px;font-size:0.86rem;">
             <option value="">-- 未選擇 --</option>
-            ${cands.map(c => `<option value="${c.id}" ${c.id === curId ? 'selected' : ''}>${getItemTitle(c)}</option>`).join('')}
+            ${cands.map(c => `<option value="${c.id}" ${c.id !== curId && Object.values(state.equipped).includes(c.id) ? 'disabled' : ''} ${c.id === curId ? 'selected' : ''}>${getItemTitle(c)}</option>`).join('')}
           </select>
           <div class="slot-tags">
             ${curItem
@@ -1360,7 +1438,7 @@
             ${it.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : 'ok')}">${a.transferred ? '[轉] ' : ''}${formatAffixLabel(a)} ${a.count}</span>`).join('')}
           </div>
           ${it.needTransfer
-            ? `<div class="muted">${it.transferDone ? '✅ 已完成轉律' : `⏰ 轉律提醒：${formatTime(it.transferTime)} ${it.transferNote ? '（' + it.transferNote + '）' : ''}`}</div>`
+            ? `<div class="muted">${it.transferDone ? '✅ 已完成轉律' : `⏰ 轉律提醒：${formatTime(it.transferTime)} ${it.transferNote ? '（' + plainText(it.transferNote) + '）' : ''}`}</div>`
             : ''}
         </div>
         <div class="item-actions">
@@ -1398,7 +1476,7 @@
               ${getItemTitle(it)}
             </div>
             <div class="muted">提醒時間：${formatTime(it.transferTime)}（${countdownText(it.transferTime)}）</div>
-            ${it.transferNote ? `<div style="margin-top:4px;font-size:0.88rem;">目標備註：${it.transferNote}</div>` : ''}
+            ${it.transferNote ? `<div style="margin-top:4px;font-size:0.88rem;">目標備註：${plainText(it.transferNote)}</div>` : ''}
           </div>
           <div class="item-actions">
             <button class="btn btn-sm btn-ok" onclick="markTransferDone('${it.id}')">已完成轉律</button>
@@ -1415,7 +1493,6 @@
     it.transferDone = true;
     persist();
     renderAll();
-    checkDueReminders();
   }
 
   function checkDueReminders() {
@@ -1426,8 +1503,8 @@
       document.getElementById('dueBannerText').textContent = `⏰ 有 ${due.length} 件裝備的轉律時間已到期：${due.map(d => getItemTitle(d)).join('、')}`;
       due.forEach(d => {
         if (!notifiedIds.has(d.id) && 'Notification' in window && Notification.permission === 'granted') {
-          new Notification('BB配裝器 — 轉律提醒', { body: `${getItemTitle(d)} 的轉律時間到囉！${d.transferNote || ''}` });
-          notifiedIds.add(d.id);
+          try { new Notification('BB配裝器 — 轉律提醒', { body: `${getItemTitle(d)} 的轉律時間到囉！${d.transferNote || ''}` });
+          notifiedIds.add(d.id); } catch { /* 不支援系統通知時保留頁內提醒 */ }
         }
       });
     } else { banner.style.display = 'none'; }
@@ -1450,29 +1527,28 @@
 
   function importData(e) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const p = JSON.parse(reader.result);
-        if (!Array.isArray(p.items)) throw new Error();
-        const element = ELEMENT_TYPES.includes(p.element) ? p.element : '牽絲';
-        const styleCfg = getStyleConfig(element, p.style);
-        state = {
-          element,
-          style: styleCfg.name,
-          goals: p.goals || {},
-          items: p.items.map(normalizeItem),
-          equipped: p.equipped || {},
-          locks: p.locks || {}
-        };
-        persist();
+        const next = decodeBackup(JSON.parse(reader.result));
+        if (!confirm('即將以備份中的 ' + next.items.length + ' 件裝備取代目前資料。確定已保留原備份並繼續？')) return;
+        const previous = state, failed = readFailed;
+        state = next;
+        readFailed = false;
+        reconcileGear();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { state = previous; readFailed = failed; alert('無法寫入本機，已取消匯入並保留原資料。'); return; }
+        notifiedIds.clear();
+        resetForm();
         fillSelect('elementSelect', ELEMENT_TYPES, state.element);
         populateStyleSelect();
         renderAll();
         alert('備份匯入成功！');
       } catch { alert('檔案格式不正確，請選擇由 BB配裝器匯出的 JSON 檔。'); }
     };
+    reader.onerror = () => alert('讀取失敗，請重新選擇備份。');
     reader.readAsText(file);
   }
 
@@ -1495,7 +1571,9 @@
     return hrs > 0 ? `還有 ${hrs} 小時 ${mins} 分` : `還有 ${mins} 分鐘`;
   }
 
+  reconcileGear();
   init();
+  if (readFailed) alert('本機資料無法讀取，已暫停寫入以保護原資料。請檢查瀏覽器設定或匯入有效備份。');
 </script>
 </body>
 </html>

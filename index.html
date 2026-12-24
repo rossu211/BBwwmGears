@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BB配裝器 — 溫暖黃色系 RWD 配裝與轉律助手</title>
+  <!-- 免安裝 CDN：Tesseract.js OCR（支援繁體中文 chi_tra + 英文數字 eng） -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FFFBEB;
+      --bg-soft: #FEF3C7;
+      --card: #FFFFFF;
+      --border: #FDE68A;
+      --border-soft: #F3E8D0;
+      --primary: #F59E0B;
+      --primary-hover: #D97706;
+      --primary-light: #FEF08A;
+      --text-main: #451A03;
+      --text-muted: #78350F;
+      --text-subtle: #92400E;
+      --ok: #15803D;
+      --ok-bg: #DCFCE7;
+      --warn: #C2410C;
+      --warn-bg: #FFEDD5;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --shadow: 0 4px 14px rgba(180, 83, 9, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFF7ED 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* 頂部導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 251, 235, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      display: grid;
+      place-items: center;
+      color: #FFF;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+    .desktop-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover { background: var(--bg-soft); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+    .badge-count {
+      background: var(--danger);
+      color: #FFF;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 96px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* 卡片與格線 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-main);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    /* 按鈕 */
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--bg-soft); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-danger { color: var(--danger); border-color: #FECACA; background: #FFF5F5; }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-ok { color: var(--ok); border-color: #BBF7D0; background: #F0FDF4; }
+    .btn-ok:hover { background: var(--ok-bg); }
+
+    /* 表單 */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .input, .select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #E5D5B5;
+      border-radius: var(--radius-sm);
+      background: #FFFDF7;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      background: #FFF;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row > * { flex: 1; min-width: 110px; }
+
+    /* 詞條進度卡片 */
+    .stat-pill {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #FFFDF7;
+    }
+    .stat-pill.ok { border-color: #BBF7D0; background: #F0FDF4; }
+    .stat-pill.warn { border-color: #FED7AA; background: #FFF7ED; }
+    .stat-pill.over { border-color: #FDE047; background: #FEFCE8; }
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      height: 8px;
+      background: #EFE3C8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width .25s ease;
+    }
+    .stat-pill.ok .bar-fill { background: var(--ok); }
+    .stat-pill.warn .bar-fill { background: var(--warn); }
+
+    /* 標籤 */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      margin: 2px 3px 2px 0;
+    }
+    .tag.ok { background: var(--ok-bg); color: var(--ok); }
+    .tag.warn { background: var(--warn-bg); color: var(--warn); }
+    .tag.danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* 部位卡片 */
+    .slot-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-card.locked {
+      border-color: var(--primary);
+      background: #FFFBEB;
+    }
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    /* OCR 上傳區 */
+    .upload-box {
+      border: 2px dashed var(--border);
+      background: #FFFDF5;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .upload-box:hover { border-color: var(--primary); background: var(--bg-cream); }
+    .preview-wrap {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1F1A14;
+    }
+    .ocr-status {
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      background: var(--bg-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    /* 詞條列 */
+    .affix-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    /* 裝備庫列表 */
+    .item-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FFFDF9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .item-info { flex: 1; }
+    .item-actions { display: flex; flex-direction: column; gap: 6px; }
+
+    /* 到期橫幅 */
+    .toast-banner {
+      display: none;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    /* 手機底部導覽列 */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .mobile-nav button {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .mobile-nav button.active {
+      background: var(--bg-soft);
+      color: var(--primary-hover);
+    }
+
+    .muted { color: var(--text-subtle); font-size: 0.84rem; }
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-subtle);
+      background: #FFFDF5;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      main { padding: 14px 12px 92px; }
+      .item-card { flex-direction: column; }
+      .item-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">BB</div>
+      <div>
+        <div>BB配裝器</div>
+        <div style="font-size:0.72rem;font-weight:600;color:var(--text-subtle);">專屬配裝與轉律提醒助手</div>
+      </div>
+    </div>
+    <nav class="desktop-nav">
+      <button class="nav-btn active" data-view="overview">配裝總覽</button>
+      <button class="nav-btn" data-view="add">新增裝備</button>
+      <button class="nav-btn" data-view="library">裝備庫</button>
+      <button class="nav-btn" data-view="reminders">轉律提醒 <span class="badge-count" id="navRemindCount" style="display:none">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 到期提醒橫幅 -->
+  <div class="toast-banner" id="dueBanner">
+    <span id="dueBannerText"></span>
+    <button class="btn btn-sm btn-primary" onclick="switchView('reminders')">前往處理</button>
+  </div>
+
+  <!-- 1. 配裝總覽 -->
+  <section class="view active" id="view-overview">
+    <div class="card">
+      <div class="card-title">
+        <span>流派武器與畢業詞條目標</span>
+        <div class="row" style="flex:0 0 auto;">
+          <button class="btn btn-sm" onclick="exportData()">匯出備份</button>
+          <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+            匯入備份<input type="file" accept=".json" hidden onchange="importData(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:12px;">
+        <div class="field" style="margin:0;">
+          <label>固定主武器類型</label>
+          <select class="select" id="mainWeaponSelect" onchange="saveProfile()"></select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>固定副武器類型</label>
+          <select class="select" id="subWeaponSelect" onchange="saveProfile()"></select>
+        </div>
+        <div class="field" style="margin:0;flex:0 0 auto;min-width:150px;align-self:flex-end;">
+          <button class="btn btn-primary" style="width:100%;" onclick="runAutoBuild()">一鍵推薦配裝</button>
+        </div>
+      </div>
+
+      <div id="goalProgressGrid" class="grid-stats"></div>
+
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:var(--text-muted);">編輯畢業詞條目標數量 / 管理固定詞條池</summary>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);">
+          <div id="goalEditor" class="row" style="margin-bottom:10px;"></div>
+          <div class="row" style="max-width:460px;">
+            <input class="input" id="newGlobalAffix" placeholder="新增詞條名稱（例：大破竹）" />
+            <button class="btn btn-sm" style="flex:0 0 auto;" onclick="addGlobalAffix()">新增至詞條庫</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0;">目標數量設為 0 的詞條不會列入推薦比對，但仍會顯示在裝備中。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>各部位推薦穿戴（7大部位・武器分主/副）</span>
+        <button class="btn btn-sm" onclick="clearLocks()">解除全部鎖定</button>
+      </div>
+      <div id="equippedGrid" class="grid-slots"></div>
+    </div>
+  </section>
+
+  <!-- 2. 新增 / 編輯裝備 -->
+  <section class="view" id="view-add">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span id="formTitle">新增裝備至裝備庫</span>
+          <button class="btn btn-sm" onclick="resetForm()">清空表單</button>
+        </div>
+        <input type="hidden" id="editItemId" />
+
+        <div class="row">
+          <div class="field">
+            <label>裝備部位</label>
+            <select class="select" id="itemSlot" onchange="onSlotChange()"></select>
+          </div>
+          <div class="field" id="weaponTypeField">
+            <label>武器類型</label>
+            <select class="select" id="itemWeaponType"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>裝備名稱 / 備註（選填）</label>
+          <input class="input" id="itemName" placeholder="例：105 止水傘 / 畢業胸甲" />
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;">裝備詞條（預設僅列出該部位固定詞條）</label>
+            <button class="btn btn-sm" type="button" onclick="addAffixRow()">+ 新增詞條</button>
+          </div>
+          <div id="affixRows"></div>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="showAllAffixesToggle" onchange="refreshAffixSelects()" />
+            顯示全部詞條庫選項
+          </label>
+        </div>
+
+        <div class="field" style="background:#FFFDF5;border:1px solid var(--border-soft);border-radius:12px;padding:12px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;color:var(--text-main);">
+            <input type="checkbox" id="needTransfer" onchange="toggleTransferFields()" />
+            此裝備需要「轉律」並設定提醒時間
+          </label>
+          <div id="transferFields" style="display:none;margin-top:10px;">
+            <div class="row">
+              <div class="field" style="margin:0;">
+                <label>提醒日期與時間</label>
+                <input class="input" type="datetime-local" id="transferTime" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>轉律目標備註</label>
+                <input class="input" id="transferNote" placeholder="例：轉大外或全武增" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;padding:12px;font-size:1rem;" onclick="saveItem()">儲存至裝備庫</button>
+      </div>
+
+      <!-- 截圖 + OCR 區 -->
+      <div class="card">
+        <div class="card-title">截圖上傳 &amp; 線上 OCR 文字辨識</div>
+        <div class="upload-box" onclick="document.getElementById('imgInput').click()">
+          <div style="font-weight:700;margin-bottom:4px;">點擊選擇截圖 / 拍照，或直接 Ctrl+V 貼上圖片</div>
+          <div class="muted">支援手機相簿拍照與電腦截圖（Tesseract.js 辨識後請手動確認詞條）</div>
+          <input type="file" id="imgInput" accept="image/*" hidden onchange="handleImageUpload(event)" />
+        </div>
+
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" alt="裝備截圖預覽" />
+          <div class="row">
+            <button class="btn btn-primary" type="button" onclick="runOCR()">辨識圖片詞條 (OCR)</button>
+            <button class="btn" type="button" onclick="clearImage()">移除圖片</button>
+          </div>
+          <div class="ocr-status" id="ocrStatus"></div>
+          <div class="field" id="ocrRawBox" style="display:none;margin-top:6px;">
+            <label>OCR 辨識原文（可供對照複製）</label>
+            <textarea id="ocrRawText" rows="5"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 裝備庫 -->
+  <section class="view" id="view-library">
+    <div class="card">
+      <div class="card-title">
+        <span>裝備庫</span>
+        <span class="muted" id="libraryCount">0 件裝備</span>
+      </div>
+      <div class="row" style="margin-bottom:14px;">
+        <select class="select" id="filterSlot" onchange="renderLibrary()" style="max-width:180px;"></select>
+        <input class="input" id="filterKeyword" placeholder="搜尋名稱、武器或詞條..." oninput="renderLibrary()" />
+      </div>
+      <div id="libraryList"></div>
+    </div>
+  </section>
+
+  <!-- 4. 轉律提醒中心 -->
+  <section class="view" id="view-reminders">
+    <div class="card">
+      <div class="card-title">
+        <span>轉律提醒中心</span>
+        <button class="btn btn-sm" onclick="requestNotifPermission()">開啟瀏覽器通知</button>
+      </div>
+      <div id="reminderList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 手機版底部導覽列 -->
+<nav class="mobile-nav">
+  <button class="active" data-view="overview" onclick="switchView('overview')">總覽</button>
+  <button data-view="add" onclick="switchView('add')">+ 新增</button>
+  <button data-view="library" onclick="switchView('library')">裝備庫</button>
+  <button data-view="reminders" onclick="switchView('reminders')">提醒<span class="badge-count" id="mobRemindCount" style="display:none;position:absolute;top:2px;right:14px;">0</span></button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'bb_gear_builder_v1';
+
+  const SLOTS = ['武器', '環', '佩', '冠冑', '胸甲', '脛甲', '腕甲'];
+  const DISPLAY_SLOTS = [
+    { key: '主武器', base: '武器', label: '主武器' },
+    { key: '副武器', base: '武器', label: '副武器' },
+    { key: '環', base: '環', label: '環' },
+    { key: '佩', base: '佩', label: '佩' },
+    { key: '冠冑', base: '冠冑', label: '冠冑' },
+    { key: '胸甲', base: '胸甲', label: '胸甲' },
+    { key: '脛甲', base: '脛甲', label: '脛甲' },
+    { key: '腕甲', base: '腕甲', label: '腕甲' }
+  ];
+  const WEAPON_TYPES = ['傘', '扇', '劍', '槍', '拳甲', '雙刀', '陌刀', '橫刀', '繩標'];
+
+  const DEFAULT_AFFIXES = [
+    '大外', '小外', '全武增', '會心', '會意', '精準',
+    '大牽絲', '大無相', '首領增傷', '勁', '勢', '敏', '體', '禦', '氣血'
+  ];
+
+  // 各部位固定預設會出現的詞條（可在介面中勾選「顯示全部詞條庫選項」擴充）
+  const SLOT_AFFIX_POOL = {
+    '武器': ['大外', '小外', '全武增', '會心', '會意', '精準', '大牽絲', '大無相', '勁', '勢', '敏'],
+    '環':   ['大外', '小外', '全武增', '會心', '會意', '精準', '勁', '勢', '敏'],
+    '佩':   ['大外', '小外', '全武增', '會心', '會意', '精準', '首領增傷', '勁', '勢', '敏'],
+    '冠冑': ['大外', '小外', '會心', '會意', '體', '禦', '氣血', '首領增傷'],
+    '胸甲': ['大外', '小外', '全武增', '體', '禦', '氣血', '首領增傷'],
+    '脛甲': ['大外', '小外', '全武增', '精準', '體', '禦', '氣血'],
+    '腕甲': ['大外', '小外', '會心', '會意', '精準', '勁', '勢', '敏']
+  };
+
+  let state = loadState();
+  let currentImageDataUrl = '';
+  let notifiedIds = new Set();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.affixes) parsed.affixes = [...DEFAULT_AFFIXES];
+        if (!parsed.goals) parsed.goals = { '大外': 6, '全武增': 4, '會心': 4, '精準': 2 };
+        if (!parsed.items) parsed.items = [];
+        if (!parsed.equipped) parsed.equipped = {};
+        if (!parsed.locks) parsed.locks = {};
+        if (!parsed.mainWeapon) parsed.mainWeapon = '傘';
+        if (!parsed.subWeapon) parsed.subWeapon = '扇';
+        return parsed;
+      }
+    } catch (e) {}
+    return {
+      mainWeapon: '傘',
+      subWeapon: '扇',
+      affixes: [...DEFAULT_AFFIXES],
+      goals: { '大外': 6, '全武增': 4, '會心': 4, '精準': 2 },
+      items: [],
+      equipped: {},
+      locks: {}
+    };
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // 初始化
+  function init() {
+    // 導覽列事件
+    document.querySelectorAll('.desktop-nav .nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // 武器選單
+    fillSelect('mainWeaponSelect', WEAPON_TYPES, state.mainWeapon);
+    fillSelect('subWeaponSelect', WEAPON_TYPES, state.subWeapon);
+    fillSelect('itemWeaponType', WEAPON_TYPES, state.mainWeapon);
+
+    // 部位選單
+    fillSelect('itemSlot', SLOTS, '武器');
+    const filterSlot = document.getElementById('filterSlot');
+    filterSlot.innerHTML = `<option value="">全部部位</option>` + SLOTS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+    onSlotChange();
+    addAffixRow('大外', 1);
+
+    // 支援貼上圖片
+    window.addEventListener('paste', e => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          const file = it.getAsFile();
+          loadImageFile(file);
+          switchView('add');
+          break;
+        }
+      }
+    });
+
+    renderAll();
+    checkDueReminders();
+    setInterval(checkDueReminders, 60000);
+  }
+
+  function fillSelect(id, options, selected) {
+    const el = document.getElementById(id);
+    el.innerHTML = options.map(o => `<option value="${o}" ${o === selected ? 'selected' : ''}>${o}</option>`).join('');
+  }
+
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('[data-view]').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    if (view === 'overview') renderOverview();
+    if (view === 'library') renderLibrary();
+    if (view === 'reminders') renderReminders();
+  }
+
+  function saveProfile() {
+    state.mainWeapon = document.getElementById('mainWeaponSelect').value;
+    state.subWeapon = document.getElementById('subWeaponSelect').value;
+    persist();
+    renderOverview();
+  }
+
+  function onSlotChange() {
+    const slot = document.getElementById('itemSlot').value;
+    document.getElementById('weaponTypeField').style.display = slot === '武器' ? 'block' : 'none';
+    refreshAffixSelects();
+  }
+
+  function getAvailableAffixesForSlot(slot) {
+    const showAll = document.getElementById('showAllAffixesToggle')?.checked;
+    if (showAll) return state.affixes;
+    const pool = SLOT_AFFIX_POOL[slot] || state.affixes;
+    const merged = Array.from(new Set([...pool, ...state.affixes.filter(a => !DEFAULT_AFFIXES.includes(a))]));
+    return merged;
+  }
+
+  function addAffixRow(name = '', count = 1) {
+    const container = document.getElementById('affixRows');
+    const slot = document.getElementById('itemSlot').value;
+    const options = getAvailableAffixesForSlot(slot);
+    const chosen = name || options[0] || '';
+    const row = document.createElement('div');
+    row.className = 'affix-row';
+    row.innerHTML = `
+      <select class="select affix-name">
+        ${options.map(a => `<option value="${a}" ${a === chosen ? 'selected' : ''}>${a}</option>`).join('')}
+      </select>
+      <input class="input affix-count" type="number" step="0.5" min="0.5" value="${count}" placeholder="條數" />
+      <button class="btn btn-sm btn-danger" type="button" onclick="this.parentElement.remove()">刪</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function refreshAffixSelects() {
+    const slot = document.getElementById('itemSlot').value;
+    const options = getAvailableAffixesForSlot(slot);
+    document.querySelectorAll('#affixRows .affix-name').forEach(sel => {
+      const prev = sel.value;
+      const list = options.includes(prev) ? options : [prev, ...options];
+      sel.innerHTML = list.map(a => `<option value="${a}" ${a === prev ? 'selected' : ''}>${a}</option>`).join('');
+    });
+  }
+
+  function toggleTransferFields() {
+    const checked = document.getElementById('needTransfer').checked;
+    document.getElementById('transferFields').style.display = checked ? 'block' : 'none';
+  }
+
+  // 圖片與 OCR
+  function handleImageUpload(e) {
+    const file = e.target.files?.[0];
+    if (file) loadImageFile(file);
+  }
+
+  function loadImageFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentImageDataUrl = reader.result;
+      document.getElementById('previewImg').src = currentImageDataUrl;
+      document.getElementById('previewWrap').style.display = 'flex';
+      document.getElementById('ocrRawBox').style.display = 'none';
+      document.getElementById('ocrStatus').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearImage() {
+    currentImageDataUrl = '';
+    document.getElementById('imgInput').value = '';
+    document.getElementById('previewWrap').style.display = 'none';
+  }
+
+  async function runOCR() {
+    if (!currentImageDataUrl) return;
+    const status = document.getElementById('ocrStatus');
+    const rawBox = document.getElementById('ocrRawBox');
+    const rawText = document.getElementById('ocrRawText');
+
+    if (typeof Tesseract === 'undefined') {
+      status.style.display = 'block';
+      status.textContent = '無法載入 Tesseract.js（請確認網路連線後再試，或直接看圖手動輸入）。';
+      return;
+    }
+
+    status.style.display = 'block';
+    status.textContent = '正在載入繁體中文 OCR 模型並辨識中...';
+    try {
+      const result = await Tesseract.recognize(currentImageDataUrl, 'chi_tra+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            status.textContent = `辨識中：${Math.round((m.progress || 0) * 100)}%`;
+          }
+        }
+      });
+      const text = (result.data?.text || '').trim();
+      rawBox.style.display = 'block';
+      rawText.value = text || '（未辨識到文字）';
+      status.textContent = '辨識完成！已嘗試自動匹配詞條，請核對後再儲存。';
+      autoFillFromOCR(text);
+    } catch (err) {
+      status.textContent = 'OCR 辨識失敗，請對照左側截圖手動輸入。';
+    }
+  }
+
+  function autoFillFromOCR(text) {
+    if (!text) return;
+    const found = {};
+    const compact = text.replace(/\s+/g, '');
+    state.affixes.forEach(affix => {
+      if (compact.includes(affix)) {
+        const reg = new RegExp(affix + '[^0-9]{0,4}(\\d+)', 'g');
+        let count = 0;
+        let matches = compact.match(new RegExp(affix, 'g'));
+        if (matches) count = matches.length;
+        found[affix] = count || 1;
+      }
+    });
+    const keys = Object.keys(found);
+    if (keys.length > 0) {
+      document.getElementById('affixRows').innerHTML = '';
+      document.getElementById('showAllAffixesToggle').checked = true;
+      keys.forEach(k => addAffixRow(k, found[k]));
+    }
+  }
+
+  // 儲存裝備
+  function saveItem() {
+    const id = document.getElementById('editItemId').value || ('itm_' + Date.now());
+    const slot = document.getElementById('itemSlot').value;
+    const weaponType = slot === '武器' ? document.getElementById('itemWeaponType').value : '';
+    const name = document.getElementById('itemName').value.trim() || `${weaponType || slot} #${String(id).slice(-4)}`;
+
+    const affixes = [];
+    document.querySelectorAll('#affixRows .affix-row').forEach(r => {
+      const aName = r.querySelector('.affix-name').value;
+      const aCount = parseFloat(r.querySelector('.affix-count').value) || 0;
+      if (aName && aCount > 0) affixes.push({ name: aName, count: aCount });
+    });
+
+    if (affixes.length === 0) {
+      alert('請至少輸入一條詞條！');
+      return;
+    }
+
+    const needTransfer = document.getElementById('needTransfer').checked;
+    const transferTime = needTransfer ? document.getElementById('transferTime').value : '';
+    const transferNote = needTransfer ? document.getElementById('transferNote').value.trim() : '';
+
+    const newItem = {
+      id, slot, weaponType, name, affixes,
+      needTransfer, transferTime, transferNote,
+      transferDone: false
+    };
+
+    const idx = state.items.findIndex(x => x.id === id);
+    if (idx >= 0) {
+      newItem.transferDone = state.items[idx].transferDone || false;
+      state.items[idx] = newItem;
+    } else {
+      state.items.unshift(newItem);
+    }
+
+    persist();
+    resetForm();
+    renderAll();
+    switchView('library');
+  }
+
+  function resetForm() {
+    document.getElementById('editItemId').value = '';
+    document.getElementById('formTitle').textContent = '新增裝備至裝備庫';
+    document.getElementById('itemName').value = '';
+    document.getElementById('affixRows').innerHTML = '';
+    document.getElementById('needTransfer').checked = false;
+    document.getElementById('transferTime').value = '';
+    document.getElementById('transferNote').value = '';
+    toggleTransferFields();
+    addAffixRow('大外', 1);
+  }
+
+  function editItem(id) {
+    const it = state.items.find(x => x.id === id);
+    if (!it) return;
+    switchView('add');
+    document.getElementById('editItemId').value = it.id;
+    document.getElementById('formTitle').textContent = '編輯裝備';
+    document.getElementById('itemSlot').value = it.slot;
+    onSlotChange();
+    if (it.slot === '武器' && it.weaponType) {
+      document.getElementById('itemWeaponType').value = it.weaponType;
+    }
+    document.getElementById('itemName').value = it.name;
+    document.getElementById('showAllAffixesToggle').checked = true;
+    document.getElementById('affixRows').innerHTML = '';
+    it.affixes.forEach(a => addAffixRow(a.name, a.count));
+    document.getElementById('needTransfer').checked = !!it.needTransfer;
+    document.getElementById('transferTime').value = it.transferTime || '';
+    document.getElementById('transferNote').value = it.transferNote || '';
+    toggleTransferFields();
+  }
+
+  function deleteItem(id) {
+    if (!confirm('確定要刪除這件裝備嗎？')) return;
+    state.items = state.items.filter(x => x.id !== id);
+    Object.keys(state.equipped).forEach(k => {
+      if (state.equipped[k] === id) delete state.equipped[k];
+    });
+    persist();
+    renderAll();
+  }
+
+  // 畢業目標與配裝演算法
+  function addGlobalAffix() {
+    const inp = document.getElementById('newGlobalAffix');
+    const name = inp.value.trim();
+    if (!name) return;
+    if (!state.affixes.includes(name)) state.affixes.push(name);
+    if (state.goals[name] === undefined) state.goals[name] = 0;
+    inp.value = '';
+    persist();
+    renderOverview();
+    refreshAffixSelects();
+  }
+
+  function updateGoal(affix, val) {
+    state.goals[affix] = Math.max(0, parseFloat(val) || 0);
+    persist();
+    renderOverview();
+  }
+
+  function getTotals() {
+    const totals = {};
+    DISPLAY_SLOTS.forEach(ds => {
+      const id = state.equipped[ds.key];
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      item.affixes.forEach(a => {
+        totals[a.name] = (totals[a.name] || 0) + a.count;
+      });
+    });
+    return totals;
+  }
+
+  function getCandidatesForSlot(ds) {
+    return state.items.filter(it => {
+      if (it.slot !== ds.base) return false;
+      if (ds.key === '主武器') return it.weaponType === state.mainWeapon;
+      if (ds.key === '副武器') return it.weaponType === state.subWeapon;
+      return true;
+    });
+  }
+
+  function scoreBuild(totals) {
+    let score = 0;
+    Object.entries(state.goals).forEach(([k, target]) => {
+      if (target <= 0) return;
+      const cur = totals[k] || 0;
+      const hit = Math.min(cur, target);
+      const miss = Math.max(0, target - cur);
+      const over = Math.max(0, cur - target);
+      score += hit * 10 - miss * 4 - over * 1.5;
+    });
+    return score;
+  }
+
+  function runAutoBuild() {
+    const working = { ...state.equipped };
+    // 先把已失效或不符合主副武器類型的欄位清空
+    DISPLAY_SLOTS.forEach(ds => {
+      const cands = getCandidatesForSlot(ds);
+      if (state.locks[ds.key]) return;
+      if (!cands.some(c => c.id === working[ds.key])) {
+        working[ds.key] = cands[0]?.id || '';
+      }
+    });
+
+    // 座標上升最佳化（速度快且對 8 部位配裝很準）
+    const calcTotals = (map) => {
+      const t = {};
+      DISPLAY_SLOTS.forEach(ds => {
+        const it = state.items.find(x => x.id === map[ds.key]);
+        if (!it) return;
+        it.affixes.forEach(a => { t[a.name] = (t[a.name] || 0) + a.count; });
+      });
+      return t;
+    };
+
+    for (let round = 0; round < 5; round++) {
+      let improved = false;
+      DISPLAY_SLOTS.forEach(ds => {
+        if (state.locks[ds.key]) return;
+        const cands = getCandidatesForSlot(ds);
+        if (cands.length === 0) return;
+        let bestId = working[ds.key];
+        let bestScore = scoreBuild(calcTotals(working));
+        cands.forEach(c => {
+          working[ds.key] = c.id;
+          const sc = scoreBuild(calcTotals(working));
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestId = c.id;
+            improved = true;
+          }
+        });
+        working[ds.key] = bestId;
+      });
+      if (!improved) break;
+    }
+
+    state.equipped = working;
+    persist();
+    renderOverview();
+  }
+
+  function toggleLock(slotKey) {
+    state.locks[slotKey] = !state.locks[slotKey];
+    persist();
+    renderOverview();
+  }
+
+  function clearLocks() {
+    state.locks = {};
+    persist();
+    renderOverview();
+  }
+
+  function manualEquip(slotKey, itemId) {
+    state.equipped[slotKey] = itemId;
+    persist();
+    renderOverview();
+  }
+
+  // 渲染函數
+  function renderAll() {
+    renderOverview();
+    renderLibrary();
+    renderReminders();
+  }
+
+  function renderOverview() {
+    const totals = getTotals();
+    const goalGrid = document.getElementById('goalProgressGrid');
+    const activeGoals = Object.entries(state.goals).filter(([_, v]) => v > 0);
+    goalGrid.innerHTML = activeGoals.length === 0
+      ? `<div class="muted">尚未設定畢業詞條目標，請展開下方編輯。</div>`
+      : activeGoals.map(([name, target]) => {
+          const cur = totals[name] || 0;
+          const pct = Math.min(100, Math.round((cur / target) * 100));
+          const cls = cur === target ? 'ok' : (cur > target ? 'over' : 'warn');
+          const statusText = cur === target ? '達標' : (cur > target ? `溢出 ${cur - target}` : `缺 ${target - cur}`);
+          return `
+            <div class="stat-pill ${cls}">
+              <div class="stat-head">
+                <span>${name}</span>
+                <span>${cur} / ${target}（${statusText}）</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+    // 目標編輯器
+    document.getElementById('goalEditor').innerHTML = state.affixes.map(a => `
+      <div style="flex:0 0 118px;min-width:110px;">
+        <label style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">${a}</label>
+        <input class="input" type="number" min="0" step="0.5" value="${state.goals[a] || 0}" onchange="updateGoal('${a}', this.value)" style="padding:5px 8px;" />
+      </div>
+    `).join('');
+
+    // 部位卡片
+    const eqGrid = document.getElementById('equippedGrid');
+    eqGrid.innerHTML = DISPLAY_SLOTS.map(ds => {
+      const cands = getCandidatesForSlot(ds);
+      const curId = state.equipped[ds.key] || '';
+      const curItem = state.items.find(x => x.id === curId);
+      const locked = !!state.locks[ds.key];
+      const titleSuffix = ds.key === '主武器' ? `（${state.mainWeapon}）` : ds.key === '副武器' ? `（${state.subWeapon}）` : '';
+
+      return `
+        <div class="slot-card ${locked ? 'locked' : ''}">
+          <div class="slot-head">
+            <span>${ds.label}${titleSuffix}</span>
+            <button class="btn btn-sm" onclick="toggleLock('${ds.key}')">${locked ? '已鎖定' : '鎖定'}</button>
+          </div>
+          <select class="select" onchange="manualEquip('${ds.key}', this.value)" style="padding:6px 8px;font-size:0.86rem;">
+            <option value="">-- 未選擇 --</option>
+            ${cands.map(c => `<option value="${c.id}" ${c.id === curId ? 'selected' : ''}>${c.name}</option>`).join('')}
+          </select>
+          <div>
+            ${curItem
+              ? curItem.affixes.map(a => `<span class="tag">${a.name} +${a.count}</span>`).join('')
+              : `<span class="muted">${cands.length === 0 ? '裝備庫尚無此部位/武器裝備' : '請點選或一鍵推薦配裝'}</span>`}
+          </div>
+          ${curItem && curItem.needTransfer && !curItem.transferDone
+            ? `<div class="tag warn">⏰ 需轉律：${formatTime(curItem.transferTime)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLibrary() {
+    const slotFilter = document.getElementById('filterSlot').value;
+    const kw = (document.getElementById('filterKeyword').value || '').trim().toLowerCase();
+    const list = state.items.filter(it => {
+      if (slotFilter && it.slot !== slotFilter) return false;
+      if (kw) {
+        const str = [it.name, it.slot, it.weaponType, ...it.affixes.map(a => a.name)].join(' ').toLowerCase();
+        if (!str.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('libraryCount').textContent = `共 ${list.length} 件裝備`;
+    const container = document.getElementById('libraryList');
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty">目前沒有符合條件的裝備，快去「新增裝備」記錄第一件吧！</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(it => `
+      <div class="item-card">
+        <div class="item-info">
+          <div style="font-weight:800;margin-bottom:4px;">
+            <span class="tag">${it.slot}${it.weaponType ? '・' + it.weaponType : ''}</span>
+            ${it.name}
+          </div>
+          <div style="margin-bottom:4px;">
+            ${it.affixes.map(a => `<span class="tag ok">${a.name} +${a.count}</span>`).join('')}
+          </div>
+          ${it.needTransfer
+            ? `<div class="muted">${it.transferDone ? '✅ 已完成轉律' : `⏰ 轉律提醒：${formatTime(it.transferTime)} ${it.transferNote ? '（' + it.transferNote + '）' : ''}`}</div>`
+            : ''}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-sm" onclick="editItem('${it.id}')">編輯</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('${it.id}')">刪除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderReminders() {
+    const pending = state.items
+      .filter(it => it.needTransfer && !it.transferDone)
+      .sort((a, b) => (a.transferTime || '9999').localeCompare(b.transferTime || '9999'));
+
+    const dueCount = pending.filter(it => it.transferTime && new Date(it.transferTime) <= new Date()).length;
+    ['navRemindCount', 'mobRemindCount'].forEach(id => {
+      const el = document.getElementById(id);
+      if (pending.length > 0) {
+        el.style.display = 'inline-block';
+        el.textContent = dueCount > 0 ? `${dueCount}!` : pending.length;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+
+    const container = document.getElementById('reminderList');
+    if (pending.length === 0) {
+      container.innerHTML = `<div class="empty">目前沒有待轉律的裝備 🎉</div>`;
+      return;
+    }
+
+    container.innerHTML = pending.map(it => {
+      const isDue = it.transferTime && new Date(it.transferTime) <= new Date();
+      return `
+        <div class="item-card" style="${isDue ? 'border-color:#FCA5A5;background:#FFF5F5;' : ''}">
+          <div class="item-info">
+            <div style="font-weight:800;margin-bottom:4px;">
+              <span class="tag ${isDue ? 'danger' : 'warn'}">${isDue ? '已到期' : '倒數中'}</span>
+              ${it.name}（${it.slot}${it.weaponType ? '・' + it.weaponType : ''}）
+            </div>
+            <div class="muted">提醒時間：${formatTime(it.transferTime)}（${countdownText(it.transferTime)}）</div>
+            ${it.transferNote ? `<div style="margin-top:4px;font-size:0.88rem;">目標備註：${it.transferNote}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sm btn-ok" onclick="markTransferDone('${it.id}')">已完成轉律</button>
+            <button class="btn btn-sm" onclick="editItem('${it.id}')">修改時間</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function markTransferDone(id) {
+    const it = state.items.find(x => x.id === id);
+    if (!it) return;
+    it.transferDone = true;
+    persist();
+    renderAll();
+    checkDueReminders();
+  }
+
+  function checkDueReminders() {
+    const due = state.items.filter(it => it.needTransfer && !it.transferDone && it.transferTime && new Date(it.transferTime) <= new Date());
+    const banner = document.getElementById('dueBanner');
+    if (due.length > 0) {
+      banner.style.display = 'flex';
+      document.getElementById('dueBannerText').textContent = `⏰ 有 ${due.length} 件裝備的轉律時間已到期：${due.map(d => d.name).join('、')}`;
+      due.forEach(d => {
+        if (!notifiedIds.has(d.id) && 'Notification' in window && Notification.permission === 'granted') {
+          new Notification('BB配裝器 — 轉律提醒', { body: `${d.name} 的轉律時間到囉！${d.transferNote || ''}` });
+          notifiedIds.add(d.id);
+        }
+      });
+    } else {
+      banner.style.display = 'none';
+    }
+    renderReminders();
+  }
+
+  function requestNotifPermission() {
+    if (!('Notification' in window)) {
+      alert('目前瀏覽器不支援系統通知。');
+      return;
+    }
+    Notification.requestPermission().then(p => {
+      alert(p === 'granted' ? '已開啟瀏覽器通知！' : '未開啟通知權限，仍會在頁面頂部顯示提醒橫幅。');
+    });
+  }
+
+  // 匯出 / 匯入
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `BB配裝器_備份_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  function importData(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.items) throw new Error();
+        state = parsed;
+        persist();
+        fillSelect('mainWeaponSelect', WEAPON_TYPES, state.mainWeapon);
+        fillSelect('subWeaponSelect', WEAPON_TYPES, state.subWeapon);
+        renderAll();
+        alert('備份匯入成功！');
+      } catch {
+        alert('檔案格式不正確，請選擇由 BB配裝器匯出的 JSON 檔。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '未設定時間';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function countdownText(iso) {
+    if (!iso) return '';
+    const diff = new Date(iso) - new Date();
+    if (diff <= 0) return '已到期';
+    const hrs = Math.floor(diff / 3600000);
+    const days = Math.floor(hrs / 24);
+    const remH = hrs % 24;
+    if (days > 0) return `還有 ${days} 天 ${remH} 小時`;
+    const mins = Math.floor((diff % 3600000) / 60000);
+    return hrs > 0 ? `還有 ${hrs} 小時 ${mins} 分` : `還有 ${mins} 分鐘`;
+  }
+
+  init();
+</script>
+</body>
+</html>

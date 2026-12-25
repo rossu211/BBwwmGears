@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 V2.3.1 — 專屬配裝與轉律提醒助手</title>
+  <title>BB配裝器 V2.4 — 專屬配裝與轉律提醒助手</title>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -495,6 +495,24 @@
 #recList tfoot *{border-bottom:none}
 #recList button{margin:3px 0}
 @media(max-width:560px){#view-rec .card,#recList details{padding-inline:8px}#recList table{font-size:.8rem}#view-rec button{font-size:.76rem;padding:8px 4px}}
+#accountBar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:9px 4%;flex-wrap:wrap;font-size:.83rem}
+#accountBar select{background:var(--card);border:1px solid var(--border-soft);padding:6px;border-radius:10px;font-size:.83rem}
+#avatar{border-radius:50%}#identity{max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#accountBox{border:1px solid var(--border);border-radius:20px;width:min(94vw,470px);padding:24px;background:var(--card);color:var(--text-main)}
+#accountBox::backdrop{background:#17130fc4}#accountBox .row{margin:10px 0;flex-wrap:wrap;gap:8px;justify-content:space-between}
+#accountBox p{white-space:pre-line;overflow-wrap:anywhere}#accountBox [hidden],#avatar[hidden]{display:none!important}
+#syncLabel[data-tone=error]{color:var(--danger)}#syncLabel[data-tone=ok]{color:var(--ok)}#syncLabel[data-tone=wait]{color:var(--warn)}
+html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#473823;--card:#26282d;--border:#a77b40;--border-soft:#494640;--primary:#ffc261;--primary-hover:#ffce81;--primary-soft:#372f24;--text-main:#fff1d9;--text-muted:#e6cda9;--text-subtle:#d8b17b;--ok:#94e2ae;--ok-bg:#19392e;--warn:#ffc580;--warn-bg:#4b301f;--danger:#ffacac;--danger-bg:#51282a;--transfer:#aecfff;--transfer-bg:#253957}
+.dark body{background:var(--bg-cream)}
+.dark :is(header,.mobile-nav,dialog,.card,.btn,.input,.select,select,input,textarea,details,.stat-pill,.nav-btn,table,th,td,#recList details){background:var(--card);color:var(--text-main);border-color:var(--border-soft)}
+.dark :is(.btn-primary,.nav-btn.active,.mobile-nav button.active,.btn:hover){background:#f6bd62;color:#281b0c}
+.dark #recList .diff td{background:#473823;color:#ffd68d}
+.dark :is(.mobile-nav button,.brand-sub,.card-title,.brand,.muted,label){color:var(--text-muted)}
+@media(max-width:540px){#accountBar{gap:6px;justify-content:space-between;font-size:.74rem}#accountBar select{font-size:.74rem}#accountOpen{font-size:.75rem;padding:6px}#identity{max-width:122px}}
+.dark :is(.gear-group,.item-card,.affix-slot-box,.upload-box,.growth-panel,.planHub .select,#planDialog,.toast-banner,.dup-warn,.field[style*="background"],.stat-pill.ok,.stat-pill.warn,.stat-pill.over,.empty,.empty-state,.plan-card,.gear-card,.slot-card){background:var(--card)!important;color:var(--text-main);border-color:var(--border-soft)}
+.dark #recList small{color:#e8bf84}
+.dark .desktop-nav,.dark .gear-group select,.dark .btn:not(.btn-primary),.dark .select{background:var(--card)!important;color:var(--text-main)!important}
+.dark .gear-group h3,.dark .planHub label,.dark .slot-head{color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -504,7 +522,7 @@
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器 <small>V2.3.1</small></div>
+        <div>BB配裝器 <small>V2.4</small></div>
         <div class="brand-sub">專屬配裝與轉律提醒助手</div>
       </div>
     </div>
@@ -517,7 +535,24 @@
       <button class="nav-btn" data-view="reminders">轉律提醒 <span class="badge-count" id="navRemindCount" style="display:none">0</span></button>
     </nav>
   </div>
-</header>
+</header><div id="accountBar">
+<button class="btn btn-sm" id="accountOpen" onclick="prepareLogin()"><img id="avatar" hidden width="23" height="23" alt=""><span id="identity">訪客 · Google 登入</span></button>
+<span id="syncLabel" role="status">本機儲存</span>
+<select aria-label="外觀主題" id="appearance" onchange="changeTheme(this.value)"><option value="system">跟隨系統</option><option value="light">☀ 淺色</option><option value="dark">☾ 深色</option></select>
+</div>
+<dialog id="accountBox">
+<div class="row"><strong id="accountTitle">帳號與同步</strong><button class="btn btn-sm" id="closeAccount" onclick="ui('accountBox').close()">關閉</button></div>
+<p id="accountInfo"></p>
+<div class="row" id="choices" hidden>
+<button class="btn btn-primary" onclick="chooseData('merge')">合併兩邊資料</button>
+<button class="btn" onclick="chooseData('upload')">本機取代雲端</button>
+<button class="btn" onclick="chooseData('download')">使用雲端資料</button></div>
+<div class="row"><button id="loginBtn" class="btn btn-primary" onclick="login()">使用 Google 登入</button>
+<button id="retryCloud" hidden class="btn" onclick="pullCloud()">重新連線</button>
+<button id="logoutBtn" hidden class="btn" onclick="logout()">登出並清除帳號快取</button>
+<button id="backupBtn" class="btn" onclick="exportData()">匯出目前備份</button></div>
+</dialog>
+
 
 <main>
   <div class="toast-banner" id="dueBanner">
@@ -945,7 +980,7 @@
     reconcileGear();syncPlans();
     try {
       if (readFailed) throw Error();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      save24();
       writeFailed=false;return true;
     } catch {
       writeFailed=true;alert('無法寫入本機，變更僅保留在本頁。離開前請匯出備份。');
@@ -2419,16 +2454,16 @@ function localRead(img){
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
+    const importEpoch=epoch;const reader = new FileReader();
     reader.onload = () => {
-      try {
+      if(importEpoch!==epoch)return;try {
         const next = readPlans(JSON.parse(reader.result));
         if (!confirm('即將以備份中的 ' + next.items.length + ' 件裝備及 '+next.plans.length+' 個方案取代目前資料。確定已保留原備份並繼續？')) return;
         const previous = state, failed = readFailed;
         state = next;syncPlans();
         readFailed = false;
         reconcileGear();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        try { save24(); }
         catch { state = previous; readFailed = failed; alert('無法寫入本機，已取消匯入並保留原資料。'); return; }
         writeFailed=false;notifiedIds.clear();
         resetForm();
@@ -2461,11 +2496,180 @@ function localRead(img){
     return hrs > 0 ? `還有 ${hrs} 小時 ${mins} 分` : `還有 ${mins} 分鐘`;
   }
 
+const systemDark=matchMedia('(prefers-color-scheme:dark)');
+let theme='system',cloud=null,account=null,joined=false,rev=0,dirty=false,busy=false,remote=null,choosing=false,timer,epoch=0,problem='',retryDelay=3000;
+function setTheme(t){
+ theme=['dark','light'].includes(t)?t:'system';
+ ui('appearance').value=theme;
+ document.documentElement.classList.toggle('dark',theme==='dark'||theme==='system'&&systemDark.matches);
+}
+try{setTheme(localStorage.getItem('bbTheme'))}catch{}
+systemDark.onchange=()=>setTheme(theme);
+function changeTheme(t){
+ setTheme(t);
+ if(joined)persist();else try{localStorage.setItem('bbTheme',theme)}catch{alert('無法記住外觀設定')}
+}
+const cacheKey=()=> 'bb24:'+cloud.project+':'+account.uid;
+function status24(msg,tone='wait'){
+ ui('syncLabel').textContent=msg;ui('syncLabel').dataset.tone=tone;
+}
+function cache24(){
+ localStorage.setItem(cacheKey(),JSON.stringify({state,theme,rev,dirty}));
+}
+function save24(){
+ if(!joined)return localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+ dirty=true;cache24();schedule24();
+}
+function schedule24(delay=800){
+ clearTimeout(timer);
+ if(choosing||!joined)return;
+ status24(navigator.onLine?'同步中':'離線 · 等待同步');
+ if(navigator.onLine)timer=setTimeout(push24,delay);
+}
+function openAccount(){
+ const u=account;
+ ui('identity').textContent=u?(u.displayName||u.email||'Google 帳號'):'訪客 · Google 登入';
+ ui('avatar').hidden=!u?.photoURL;
+ if(u?.photoURL)ui('avatar').src=u.photoURL;
+ ui('accountTitle').textContent=choosing?'選擇同步資料':'帳號與同步';
+ ui('choices').hidden=!choosing;
+ ui('loginBtn').hidden=!!u;
+ ui('logoutBtn').hidden=!u;
+ ui('retryCloud').hidden=!u||choosing;
+ ui('closeAccount').hidden=!!u&&(!joined||choosing);
+ const count=s=>s.items.length+' 件裝備、'+s.plans.length+' 個方案';
+ ui('accountInfo').textContent=(u?(u.email||'')+'\n':'')+(choosing?
+ '本機（'+(joined?'帳號快取':'訪客')+'） · '+count(state)+'\n雲端 · '+(remote?count(remote.state):'尚無資料')+'\n合併時保留相異版本，並沿用雲端外觀。訪客原始資料會獨立保留。':
+ problem||(u?ui('syncLabel').textContent+' · '+count(state):location.protocol==='file:'?'單檔模式可在本機使用。請在 Firebase Hosting 網址登入，首次使用前可先匯出備份。':'首次登入可選擇合併、本機上傳或使用雲端。'));
+ ui('loginBtn').disabled=location.protocol==='file:';
+ ui('choices').lastElementChild.disabled=!remote;
+ if(!ui('accountBox').open)ui('accountBox').showModal();
+}
+ui('accountBox').oncancel=e=>{if(account&&(!joined||choosing))e.preventDefault()};
+async function connect24(){
+ if(cloud)return cloud;
+ const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+ const [config,a,b,c]=await Promise.all([fetch('/__/firebase/init.json').then(r=>r.json()),import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
+ const app=a.getApps()[0]||a.initializeApp(config),auth=b.getAuth(app);
+ await b.setPersistence(auth,b.browserSessionPersistence);
+ await auth.authStateReady();
+ return cloud={...b,...c,auth,db:c.getFirestore(app),project:config.projectId};
+}
+async function login(resume=false){
+ ui('loginBtn').disabled=true;
+ try{
+ const c=await connect24();
+ if(resume&&!c.auth.currentUser){sessionStorage.removeItem('bbResume');ui('accountBox').close();return}
+ if(!resume){
+ const provider=new c.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ account=(await c.signInWithPopup(c.auth,provider)).user;
+ }else account=c.auth.currentUser;
+ sessionStorage.setItem('bbResume','1');
+ openAccount();const cached=JSON.parse(localStorage.getItem(cacheKey())||'null');
+ if(cached){
+ const s=readPlans(cached.state);rev=cached.rev;dirty=cached.dirty;
+ enter24(s,cached.theme);
+ if(dirty){schedule24();return}
+ }
+ await pullCloud();
+ }catch(e){
+ problem='登入未完成。請確認網路、Firebase Hosting 設定與彈出視窗權限。'+(e.code||'');openAccount();
+ }finally{ui('loginBtn').disabled=false}
+}
+function enter24(s,t){
+ epoch++;state=s;joined=true;choosing=false;readFailed=false;problem='';
+ setTheme(t);notifiedIds.clear();resetForm();showActive();renderAll();switchView('overview');
+ openAccount();ui('accountBox').close();
+}
+function merge24(a,b){
+ a=readPlans(copy(a));const out=copy(b),ids=new Map();
+ for(const it of copy(a.items)){
+ const old=out.items.find(x=>x.id===it.id);
+ if(old&&stable24(old)===stable24(it))continue;
+ if(old){const id='g'+crypto.randomUUID();ids.set(it.id,id);it.id=id;if(it.previous)it.previous.id=id}
+ out.items.push(it);
+ }
+ for(const p of copy(a.plans)){
+ for(const v of [p.saved,p.draft])if(v)for(const k in v.equipped)v.equipped[k]=ids.get(v.equipped[k])||v.equipped[k];
+ if(out.plans.some(q=>q.style===p.style&&q.name===p.name&&stable24([p.saved,p.draft])===stable24([q.saved,q.draft])))continue;
+ if(out.plans.some(q=>q.id===p.id))p.id='p'+crypto.randomUUID().replaceAll('-','');
+ const base=p.name;let n=2;
+ while(out.plans.some(q=>q.style===p.style&&q.name===p.name))p.name=base+' ('+(n++)+')';
+ out.plans.push(p);
+ }
+ return readPlans(out);
+}
+function chooseData(mode){
+ if(busy||!choosing)return;
+ if(mode==='upload'&&remote&&!confirm('以目前本機內容覆蓋雲端裝備與所有方案？'))return;
+ if(mode==='download'&&joined&&dirty&&!confirm('放棄尚未同步的本機修改？'))return;
+ const next=mode==='download'?remote.state:mode==='merge'&&remote?merge24(state,remote.state):copy(state);
+ rev=remote?.rev||0;dirty=mode!=='download';
+ enter24(next,mode==='upload'?theme:remote?.theme||theme);
+ try{cache24()}catch{alert('本機空間不足，請先匯出備份。')}
+ if(dirty)schedule24(0);else status24('已同步','ok');
+}
+const ref24=()=>cloud.doc(cloud.db,'profiles',account.uid);
+async function pullCloud(){
+ if(!account||busy||choosing)return;
+ if(joined&&dirty&&!problem)return push24();
+ busy=true;status24('同步中');
+ try{
+ const snap=await cloud.getDocFromServer(ref24()),data=snap.data();
+ remote=data?{rev:data.rev,...JSON.parse(data.payload)}:null;
+ if(remote)remote.state=readPlans(remote.state);
+ problem='';
+ if(!joined||rev!==(remote?.rev||0)){status24('等待選擇');choosing=true;openAccount()}
+ else if(dirty)schedule24();else status24('已同步','ok');
+ }catch(e){problem='讀取失敗，請檢查網路與 Firestore 規則。'+(e.code||'');status24('同步失敗','error');openAccount()}
+ finally{busy=false}
+}
+async function push24(){
+ if(!joined||choosing||!dirty||!navigator.onLine)return;if(busy)return schedule24();
+ const payload=JSON.stringify({state,theme}),expected=rev;
+ if(new Blob([payload]).size>950000){problem='容量超過 950 KB，請先匯出並精簡資料。';status24('超過容量','error');return}
+ busy=true;dirty=false;status24('同步中');
+ try{
+ await cloud.runTransaction(cloud.db,async tx=>{
+ const ref=ref24(),s=await tx.get(ref);
+ if((s.data()?.rev||0)!==expected)throw Error('conflict');
+ tx.set(ref,{payload,rev:expected+1});
+ });
+ rev++;cache24();problem='';retryDelay=3000;
+ if(dirty)schedule24();else status24('已同步','ok');
+ }catch(e){
+ dirty=true;problem='同步失敗，請檢查連線與權限。'+(e.code||'');
+ if(e.message==='conflict'){busy=false;return pullCloud()}
+ status24(navigator.onLine?'同步失敗':'離線 · 等待同步','error');
+ if(navigator.onLine&&e.code!=='permission-denied')timer=setTimeout(push24,retryDelay=Math.min(60000,retryDelay*2));
+ }finally{busy=false}
+}
+async function logout(){
+ if(busy)return alert('請等待本次同步結束。');
+ if((dirty||writeFailed)&&!confirm('尚有未同步的變更，登出將清除本機帳號快取。確定放棄？'))return;
+ clearTimeout(timer);busy=true;
+ try{await cloud.signOut(cloud.auth);localStorage.removeItem(cacheKey());sessionStorage.removeItem('bbResume');joined=false;location.reload()}
+ catch{busy=false;alert('登出未完成，請再試一次。')}
+}
+window.addEventListener('online',()=>{if(account)pullCloud()});
+window.addEventListener('offline',()=>{if(account)status24('離線 · 等待同步')});
+window.addEventListener('focus',()=>{if(joined&&!busy&&!choosing)pullCloud()});
+window.addEventListener('beforeunload',e=>{if(joined&&(dirty||busy)){e.preventDefault();e.returnValue=''}});
+function stable24(v){return JSON.stringify(v,(_,o)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b))):o)}
+async function prepareLogin(){
+ openAccount();
+ if(location.protocol==='file:'||account||cloud)return;
+ ui('loginBtn').disabled=true;
+ try{await connect24()}catch{problem='無法連線到 Firebase。請確認網站已部署、網路正常，再重新登入。';openAccount()}
+ finally{ui('loginBtn').disabled=false}
+}
+
   state=loadState();
   reconcileGear();
   syncPlans();
   if(!readFailed)persist();
   init();
+  try{if(location.protocol!=='file:'&&sessionStorage.getItem('bbResume')){openAccount();login(true)}}catch{}
   if (readFailed) alert('本機資料無法讀取，已暫停寫入以保護原資料。請檢查瀏覽器設定或匯入有效備份。');
 </script>
 </body>

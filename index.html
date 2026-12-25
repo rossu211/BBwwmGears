@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 V2.4.1｜燕雲十六聲</title>
+  <title>BB配裝器 V2.4.2｜燕雲十六聲</title>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -513,6 +513,19 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
 .dark #recList small{color:#e8bf84}
 .dark .desktop-nav,.dark .gear-group select,.dark .btn:not(.btn-primary),.dark .select{background:var(--card)!important;color:var(--text-main)!important}
 .dark .gear-group h3,.dark .planHub label,.dark .slot-head{color:var(--text-muted)}
+#pop42{background:var(--card);color:var(--text-main);border:1px solid var(--border);padding:20px;border-radius:20px;width:min(94vw,580px);max-height:89dvh;overflow:auto}
+#pop42::backdrop{background:#100e0caa}
+#pop42 article,#reminderList article{padding:15px;background:var(--bg-cream);border:1px solid var(--border-soft);border-radius:15px;margin:12px 0;overflow-wrap:anywhere}
+#pop42 .row,#reminderList .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+#pop42 label{display:block;margin:10px 0}
+#pop42 .pick42{border:1px solid var(--border-soft);border-radius:10px;padding:8px;margin:0;cursor:pointer}
+#pop42 .pick42:has(:checked){background:var(--bg-soft);border-color:var(--primary)}
+#pop42 input[type=checkbox]{accent-color:#b4770b}
+#pop42 .input[hidden]{display:none}
+#pop42 p,#reminderList p{margin:8px 0}
+#role42{max-width:135px;width:auto}
+#roleTools{display:flex;gap:6px;align-items:center;margin-right:auto}
+@media(max-width:700px){#roleTools{width:100%}#role42{flex:1;max-width:none}#pop42{padding:14px}}
 </style>
 </head>
 <body>
@@ -522,7 +535,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器 <small>V2.4.1</small></div>
+        <div>BB配裝器 <small>V2.4.2</small></div>
         <div class="brand-sub">燕雲十六聲｜配裝與轉律助手</div>
       </div>
     </div>
@@ -535,7 +548,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
       <button class="nav-btn" data-view="reminders">轉律提醒 <span class="badge-count" id="navRemindCount" style="display:none">0</span></button>
     </nav>
   </div>
-</header><div id="accountBar">
+</header><dialog id="pop42"></dialog><div id="accountBar"><div id="roleTools"><select class="select" id="role42" aria-label="切換角色" onchange="switch42(this.selectedIndex)"></select><button class="btn btn-sm" onclick="manage42()">管理角色</button></div>
 <button class="btn btn-sm" id="accountOpen" onclick="prepareLogin()"><img id="avatar" hidden width="23" height="23" alt=""><span id="identity">訪客 · Google 登入</span></button>
 <span id="syncLabel" role="status">本機儲存</span>
 <select aria-label="外觀主題" id="appearance" onchange="changeTheme(this.value)"><option value="system">跟隨系統</option><option value="light">☀ 淺色</option><option value="dark">☾ 深色</option></select>
@@ -662,7 +675,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
           <label for="actionChoice">這次轉律完成了嗎？</label>
           <p id="currentReminder" class="muted"></p>
           <select class="select" id="actionChoice" onchange="reminderChoiceChanged()">
-            <option value="keep">保留目前提醒</option><option value="done">已完成，結束提醒</option><option value="next">設定下一次提醒</option>
+            <option value="keep">保留設定，轉律變更時自動計算</option><option value="done">已完成，結束提醒</option><option value="next">設定下一次提醒</option>
           </select></div>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;color:var(--text-main);">
             <input type="checkbox" id="needTransfer" onchange="toggleTransferFields()" />
@@ -671,12 +684,12 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
           <div id="transferFields" style="display:none;margin-top:10px;">
             <div class="row">
               <div class="field" style="margin:0;">
-                <label>提醒日期與時間</label>
+                <label>提醒日期與時間（台灣）</label>
                 <input class="input" type="datetime-local" id="transferTime" />
               </div>
               <div class="field" style="margin:0;">
-                <label>轉律目標備註</label>
-                <input class="input" id="transferNote" placeholder="例：轉大外或會心" />
+                <label>剩餘冷卻換算</label><div id="manual42"></div>
+                <input type="hidden" id="transferNote" />
               </div>
             </div>
           </div>
@@ -1104,6 +1117,7 @@ const presets={};
     return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2),element,style,name,created:now,updated:now,saved:copy(content),draft:null};
   }
   function activate(s,p){
+    if(s===state)ref42="";
     s.activeId=p.id;
     s.lastPlan[p.style]=p.id;
     s.lastPlan[p.element]=p.id;
@@ -1151,7 +1165,7 @@ const presets={};
       delete goals[k];
     }
   }
-  function readPlans(raw){
+  function readOne(raw){
     const s=decodeBackup(raw);
     s.lastPlan={};
     if(!Object.hasOwn(raw,'plans')){
@@ -1414,7 +1428,7 @@ const presets={};
       if(selected?.checked && flag!==selected) flag.checked=false;
       flag.disabled=excluded(sel.value)||!sel.value;
       if(flag.disabled)flag.checked=false;
-      for(const opt of sel.options)opt.disabled=flag.checked&&excluded(opt.value);
+      for(const opt of sel.options)opt.disabled=flag.checked&&bad42(opt.value);
     }
     if(selected)document.getElementById('ruleNotice').textContent='';
   }
@@ -1450,6 +1464,7 @@ const presets={};
   function loadImageFile(file) {
     if (!file) return;
     pendingImage=true;
+    scannedTime42='';
     const revision = ++imageRevision;
     const reader = new FileReader();
     reader.onload = () => {
@@ -1458,6 +1473,7 @@ const presets={};
       ui('cheng').checked=!!editing()?.cheng;
       ui('scanHint').textContent='等待辨識新圖片';
       refreshGrowth();
+      if(!editing()){ui('needTransfer').checked=false;ui('transferTime').value='';toggleTransferFields()}
       currentImageDataUrl = reader.result;
       document.getElementById('previewImg').src = currentImageDataUrl;
       document.getElementById('previewWrap').style.display = 'flex';
@@ -1772,7 +1788,7 @@ function lockCheng(){
  for(const box of document.querySelectorAll('#affixSlotsContainer .affix-slot-box')){
    for(const sel of box.querySelectorAll('select'))sel.disabled=fixed;
    const flag=box.querySelector('.transfer-check');
-   if(flag)flag.disabled=fixed||excluded(box.querySelector('.affix-name').value)||!box.querySelector('.affix-name').value;
+   if(flag)flag.disabled=fixed||!!old?.affixes.some(a=>a.transferred)||bad42(box.querySelector('.affix-name').value)||!box.querySelector('.affix-name').value;
  }
  ui('slotRules').hidden=fixed;
 }
@@ -1830,6 +1846,7 @@ function localRead(img){
     const [label,distance]=classify(row.name,glyphs[1]);
     if(/^全武學增[傷效]$/.test(label)&&distance<.05){name=label;err=distance}
   }
+  if(raw[1]<.001&&raw[0]==='[轉]勁'){name=raw[0];err=0}
   const rate=readRate(row.probes);
   if(rate && (['精準','會意','會心'].includes(name) || (err>.23 && row.right<150 && row.pct))){name=rate;err=0}
   else if(['精準','會意','會心'].includes(name) && !rate)err=1;
@@ -1843,6 +1860,7 @@ function localRead(img){
   async function runOCR() {
     if (!currentImageDataUrl) return;
     pendingImage=true;
+    scannedTime42='';
     const revision = ++imageRevision;
     const status = document.getElementById('ocrStatus');
     const rawBox = document.getElementById('ocrRawBox');
@@ -1855,28 +1873,32 @@ function localRead(img){
       try {
         await img.decode();
         if(revision!==imageRevision)return;
-        const bars=barFeatures(img);
-        const result=bars?readBars(bars):localRead(img);
-        if(bars&&!result){status.textContent='偵測到養成介面，無法判斷部位。請從裝備庫選擇原裝備再更新。';return}
+        const panel=panel42(img);
+        const tune=panel&&classify(panel.title,add42.titles)[1]<.12;
+        const bars=tune?null:barFeatures(img);
+        const result=tune?readPanel42(panel):bars?readBars(bars):panel?readPanel42(panel):localRead(img);
+        if((bars||panel)&&!result){status.textContent='偵測到養成介面，無法判斷部位。請從裝備庫選擇原裝備再更新。';return}
         if(result){
           rawText.value=result;
           status.textContent='本機比對 ｜ '+parseGameScreenshotOCR(result).summary;
           if(!pendingImage){
-            const guesses=bars?[classify(bars.title,barModel.titles)]:getTitleSamples(img).map(t=>classify(t,titleSamples));
+            const guesses=tune?[classify(panel.title,add42.titles)]:bars?[classify(bars.title,barModel.titles)]:getTitleSamples(img).map(t=>classify(t,titleSamples));
             const found=guesses.find(g=>g[1]<.065);
             if(found && (!editing()||!ui('gearName').value))ui('gearName').value=found[0];
             else if(!found&&!editing())ui('gearName').value='';
             if(found&&editing()?.gearName&&editing().gearName!==found[0])status.textContent+=' ｜ 名稱不同，請確認為同一件裝備';
-            const flag=!!bars||hasCheng(img,ui('itemSlot').value);
+            const flag=!!bars&&classify(bars.title,barModel.titles)[1]<.16||!panel&&hasCheng(img,ui('itemSlot').value);
             const fixed=!!editing()?.cheng;
             const excess=readAffixSlotsFromDOM().some(a=>maxOf(a.name)>0&&a.count>limitOf(a.name,true));
             ui('cheng').checked=fixed||(flag&&!excess);
-            if(bars)status.textContent='承音養成 ｜ '+status.textContent;
+            if(bars&&flag)status.textContent='承音養成 ｜ '+status.textContent;
             const hint=flag&&excess?(fixed?'承音數值超過上限，請核對截圖。':'標記與數值上限不符，未自動勾選承音，請核對。'):
               fixed&&!flag?'原裝備已承音，保留鎖定。請核對截圖。':
               flag?'偵測到承音標記，請核對。':'未偵測到承音標記，請核對。';
             ui('scanHint').textContent=hint;
             if(flag&&excess||fixed&&!flag)status.textContent+=' ｜ '+hint;
+            scannedTime42=panel||bars?'':infer42(img);
+            compare42(scannedTime42);
             refreshGrowth();
           }
           return;
@@ -2027,7 +2049,7 @@ function localRead(img){
     resetForm();
     if(back)switchView('library');
   }
-  function changeMode(mode){
+  function changeMode(mode){scannedTime42="";
     updating=mode;
     ui('itemSlot').disabled=ui('itemWeaponType').disabled=mode;
     ui('reminderChoice').hidden=!mode;
@@ -2106,7 +2128,7 @@ function localRead(img){
     const transferTime = needTransfer ? document.getElementById('transferTime').value : '';
     const transferNote = needTransfer ? document.getElementById('transferNote').value.trim() : '';
 
-    if (needTransfer && !Number.isFinite(Date.parse(transferTime))) { alert('請設定轉律提醒日期與時間。'); return; }
+    if (needTransfer && !Number.isFinite(Date.parse(transferTime))) { alert('請設定轉律提醒日期與時間（台灣）。'); return; }
     const newItem = { id, slot, weaponType, affixes, needTransfer, transferTime, transferNote, transferDone: false };
     const idx = state.items.findIndex(x => x.id === id);
     newItem.gearName=ui('gearName').value.trim();
@@ -2114,6 +2136,7 @@ function localRead(img){
     const excess=affixes.flatMap((a,i)=>a.count>limitOf(a.name,newItem.cheng)?[i+1]:[]);
     if(excess.length){alert('第 '+excess.join('、')+' 條超過上限，請核對數值與承音設定。');return}
     const old=state.items[idx];
+    const invalid42=valid42(old,newItem);if(invalid42)return alert(invalid42);
     if(old){
       if(old.cheng&&!newItem.cheng){alert('承音無法解除。');return}
       if(old.cheng&&(slot!==old.slot||weaponType!==old.weaponType||affixes.some((a,i)=>!sameLine(a,old.affixes[i])||a.count<old.affixes[i].count))){alert('已承音裝備只能餵養提升數值。請核對詞條、轉律位置與數值。');return}
@@ -2127,20 +2150,29 @@ function localRead(img){
         if(choice==='done')newItem.transferDone=true;
       }
       if(choice==='next'){
-        if(new Date(transferTime)<=new Date()){alert('下一次提醒時間必須在未來。');return}
+        if(time42(transferTime)<=Date.now()){alert('下一次提醒時間必須在未來。');return}
         newItem.transferDone=false;
       }
+      for(const field of ['intent','wants','wantsSet','muted','achieved','cool'])newItem[field]=old[field];
+      const z=pos42(newItem),changed=z>0&&!sameLine(newItem.affixes[z],old.affixes[z]);
+      if(changed){
+        const enable=choice==='next'||(choice!=='done'&&!old.muted);
+        finish42(newItem,getGoalKey(affixes[z]),choice==='next'?transferTime:reset42(),enable,scannedTime42);
+      }else if(choice==='next'){newItem.cool=scannedTime42||old.cool;newItem.muted=false;newItem.achieved=false}
+      else if(choice==='edit'&&old.needTransfer!==newItem.needTransfer)newItem.muted=!newItem.needTransfer;
+      if(scannedTime42&&!changed)newItem.cool=scannedTime42;
+      if(newItem.cheng){newItem.needTransfer=false;newItem.cool='';newItem.achieved=false}
       const diff=affixes.map((a,i)=>{
         const b=old.affixes[i],down=getGoalKey(a)===getGoalKey(b)&&a.count<b.count;
         return summaryOf(a)===summaryOf(b)?'':(capTransition(old,newItem.cheng,a,i)?'承音上限調整 ':down?'⚠ 數值下降 ':'')+(i+1)+'. '+summaryOf(b)+' → '+summaryOf(a);
       }).filter(Boolean);
       if(!confirm(['更新 '+getItemTitle(old)+'？',ui('typeChange').textContent,...diff,
-        newItem.cheng?'承音後不可解除或再轉律，將取消轉律提醒。':updating?ui('actionChoice').selectedOptions[0].textContent:'請確認提醒設定','只保留上一版供復原。'].join('\n')))return;
+        newItem.cheng?'承音後不可解除或再轉律，將取消轉律提醒。':updating?ui('actionChoice').selectedOptions[0].textContent:'請確認提醒設定',changed?(newItem.achieved?'目標達成，停止提醒':newItem.needTransfer?'下次提醒 '+newItem.transferTime:'不建立提醒'):'只保留上一版供復原。'].join('\n')))return;
       state.items[idx]=newItem;
       if(choice!=='keep')notifiedIds.delete(id);
     }else {
       if(newItem.cheng&&!confirm('登錄為承音裝備？請確認五條詞條與承音前的 [轉] 位置。儲存後只能餵養，不能解除承音。'))return;
-      state.items.unshift(newItem);
+      newItem.cool=newItem.cheng?'':scannedTime42||'';state.items.unshift(newItem);
     }
     if(!persist()){
       if(old)state.items[idx]=old;else state.items.shift();
@@ -2336,7 +2368,7 @@ function localRead(img){
               : `<span class="muted">${cands.length === 0 ? '裝備庫尚無此部位/武器裝備' : '請點選或一鍵推薦配裝'}</span>`}
           </div>
           ${curItem && curItem.needTransfer && !curItem.transferDone
-            ? `<div class="tag warn">⏰ 需轉律：${formatTime(curItem.transferTime)}</div>` : ''}
+            ? `<div class="tag warn">⏰ 轉律提醒：${formatTime(curItem.transferTime)}</div>` : ''}
         </div>
       `;
     };
@@ -2383,6 +2415,7 @@ function localRead(img){
             : ''}
         </div>
         <div class="item-actions">
+          ${it.cheng?'':btn42('轉律與提醒','open42(0,'+state.items.indexOf(it)+')')}
           <button class="btn btn-sm btn-primary" onclick="startUpdate('${it.id}')">更新裝備</button>
           ${it.previous?`<button class="btn btn-sm" onclick="restoreGear('${it.id}')">復原上一版</button>`:''}
           <button class="btn btn-sm" onclick="editItem('${it.id}')">編輯</button>
@@ -2390,68 +2423,6 @@ function localRead(img){
         </div>
       </div>
     `).join('');
-  }
-
-  function renderReminders() {
-    const pending = state.items
-      .filter(it => it.needTransfer && !it.transferDone)
-      .sort((a, b) => (a.transferTime || '9999').localeCompare(b.transferTime || '9999'));
-
-    const dueCount = pending.filter(it => it.transferTime && new Date(it.transferTime) <= new Date()).length;
-    ['navRemindCount', 'mobRemindCount'].forEach(id => {
-      const el = document.getElementById(id);
-      if (pending.length > 0) {
-        el.style.display = 'inline-block';
-        el.textContent = dueCount > 0 ? `${dueCount}!` : pending.length;
-      } else { el.style.display = 'none'; }
-    });
-
-    const container = document.getElementById('reminderList');
-    if (pending.length === 0) { container.innerHTML = `<div class="empty">目前沒有待轉律的裝備 🎉</div>`; return; }
-
-    container.innerHTML = pending.map(it => {
-      const isDue = it.transferTime && new Date(it.transferTime) <= new Date();
-      return `
-        <div class="item-card" style="${isDue ? 'border-color:#FCA5A5;background:#FFF5F5;' : ''}">
-          <div class="item-info">
-            <div style="font-weight:800;margin-bottom:4px;">
-              <span class="tag ${isDue ? 'danger' : 'warn'}">${isDue ? '已到期' : '倒數中'}</span>
-              ${getItemTitle(it)}
-            </div>
-            <div class="muted">提醒時間：${formatTime(it.transferTime)}（${countdownText(it.transferTime)}）</div>
-            ${it.transferNote ? `<div style="margin-top:4px;font-size:0.88rem;">目標備註：${plainText(it.transferNote)}</div>` : ''}
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sm btn-ok" onclick="markTransferDone('${it.id}')">已完成轉律</button>
-            <button class="btn btn-sm" onclick="editItem('${it.id}')">修改時間</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function markTransferDone(id) {
-    const it = state.items.find(x => x.id === id);
-    if (!it) return;
-    it.transferDone = true;
-    persist();
-    renderAll();
-  }
-
-  function checkDueReminders() {
-    const due = state.items.filter(it => it.needTransfer && !it.transferDone && it.transferTime && new Date(it.transferTime) <= new Date());
-    const banner = document.getElementById('dueBanner');
-    if (due.length > 0) {
-      banner.style.display = 'flex';
-      document.getElementById('dueBannerText').textContent = `⏰ 有 ${due.length} 件裝備的轉律時間已到期：${due.map(d => getItemTitle(d)).join('、')}`;
-      due.forEach(d => {
-        if (!notifiedIds.has(d.id) && 'Notification' in window && Notification.permission === 'granted') {
-          try { new Notification('BB配裝器 — 轉律提醒', { body: `${getItemTitle(d)} 的轉律時間到囉！${d.transferNote || ''}` });
-          notifiedIds.add(d.id); } catch { /* 不支援系統通知時保留頁內提醒 */ }
-        }
-      });
-    } else { banner.style.display = 'none'; }
-    renderReminders();
   }
 
   function requestNotifPermission() {
@@ -2477,6 +2448,7 @@ function localRead(img){
     reader.onload = () => {
       if(importEpoch!==epoch)return;try {
         const next = readPlans(JSON.parse(reader.result));
+        if(!joined&&next.others.length)return alert('多角色備份請登入 Google 後匯入。');
         if (!confirm('即將以備份中的 ' + next.items.length + ' 件裝備及 '+next.plans.length+' 個方案取代目前資料。確定已保留原備份並繼續？')) return;
         const previous = state, failed = readFailed;
         state = next;syncPlans();
@@ -2498,9 +2470,9 @@ function localRead(img){
 
   function formatTime(iso) {
     if (!iso) return '未設定時間';
-    const d = new Date(iso);
+    const d = new Date(time42(iso));
     if (isNaN(d)) return iso;
-    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return date42(iso);
   }
 
   function countdownText(iso) {
@@ -2536,7 +2508,7 @@ function cache24(){
  localStorage.setItem(cacheKey(),JSON.stringify({state,theme,rev,dirty}));
 }
 function save24(){
- if(!joined)return localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+ if(!joined){if(state.others.length)throw Error('多角色需要登入');return localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
  dirty=true;cache24();schedule24();
 }
 function schedule24(delay=800){
@@ -2556,7 +2528,7 @@ function openAccount(){
  ui('logoutBtn').hidden=!u;
  ui('retryCloud').hidden=!u||choosing;
  ui('closeAccount').hidden=!!u&&(!joined||choosing);
- const count=s=>s.items.length+' 件裝備、'+s.plans.length+' 個方案';
+ const count=s=>roles42(s).length+' 個角色、'+roles42(s).reduce((n,r)=>n+r.items.length,0)+' 件裝備';
  ui('accountInfo').textContent=(u?(u.email||'')+'\n':'')+(choosing?
  '本機（'+(joined?'帳號快取':'訪客')+'） · '+count(state)+'\n雲端 · '+(remote?count(remote.state):'尚無資料')+'\n合併時保留相異版本，並沿用雲端外觀。訪客原始資料會獨立保留。':
  problem||(u?ui('syncLabel').textContent+' · '+count(state):location.protocol==='file:'?'單檔模式可在本機使用。請在 Firebase Hosting 網址登入，首次使用前可先匯出備份。':'首次登入可選擇合併、本機上傳或使用雲端。'));
@@ -2596,11 +2568,11 @@ async function login(resume=false){
  }finally{ui('loginBtn').disabled=false}
 }
 function enter24(s,t){
- epoch++;state=s;joined=true;choosing=false;readFailed=false;problem='';
+ epoch++;ui('pop42').close();ref42='';filter42='';state=s;joined=true;choosing=false;readFailed=false;problem='';
  setTheme(t);notifiedIds.clear();resetForm();showActive();renderAll();switchView('overview');
- openAccount();ui('accountBox').close();
+ openAccount();ui('accountBox').close();popup42();
 }
-function merge24(a,b){
+function mergeOne(a,b){
  a=readPlans(copy(a));const out=copy(b),ids=new Map();
  for(const it of copy(a.items)){
  const old=out.items.find(x=>x.id===it.id);
@@ -2667,7 +2639,9 @@ async function logout(){
  if(busy)return alert('請等待本次同步結束。');
  if((dirty||writeFailed)&&!confirm('尚有未同步的變更，登出將清除本機帳號快取。確定放棄？'))return;
  clearTimeout(timer);busy=true;
- try{await cloud.signOut(cloud.auth);localStorage.removeItem(cacheKey());sessionStorage.removeItem('bbResume');joined=false;location.reload()}
+ try{await cloud.signOut(cloud.auth);
+ for(const k of Object.keys(localStorage))if(k.startsWith('sent42:'+account.uid+':'))localStorage.removeItem(k);
+ localStorage.removeItem(cacheKey());sessionStorage.removeItem('bbResume');joined=false;location.reload()}
  catch{busy=false;alert('登出未完成，請再試一次。')}
 }
 window.addEventListener('online',()=>{if(account)pullCloud()});
@@ -2683,12 +2657,376 @@ async function prepareLogin(){
  finally{ui('loginBtn').disabled=false}
 }
 
+const esc42=v=>plainText(String(v??'')).replaceAll('"','&quot;').replaceAll("'","&#39;");
+const btn42=(txt,act,primary=false)=>`<button type="button" class="btn btn-sm ${primary?'btn-primary':''}" onclick="${act}">${esc42(txt)}</button>`;
+const opts42=(arr,v)=>arr.map(([k,n])=>`<option value="${esc42(k)}" ${k===v?'selected':''}>${esc42(n)}</option>`).join('');
+const roles42=(s=state)=>[s,...(s.others||[])];
+const without42=s=>{const {others,...rest}=s;return rest};
+function readPlans(raw){
+ const ids=new Set();
+ function one(r){
+  const s=readOne(r);
+  s.rid=/^r[a-z0-9]+$/.test(r.rid||'')?r.rid:'rdefault';
+  if(ids.has(s.rid))throw Error('角色重複');ids.add(s.rid);
+  s.role=typeof r.role==='string'&&r.role.trim()?r.role.trim():'預設角色';
+  for(const it of s.items){
+   it.wants=Array.isArray(it.wants)?it.wants.filter(x=>typeof x==='string'):[];
+   if(it.cheng){it.achieved=false;it.cool=''}
+   if(!Number.isInteger(it.intent)||it.intent<1||it.intent>4)delete it.intent;
+   if(typeof it.cool!=='string'||!Number.isFinite(time42(it.cool)))it.cool='';
+   if(it.previous&&it.affixes.some((a,i)=>a.transferred&&!sameLine(a,it.previous.affixes[i])))delete it.previous;
+  }
+  return s
+ }
+ const s=one(raw);s.others=(raw.others||[]).map(one);return s
+}
+function merge24(a,b){
+ const list=roles42(b).map(r=>copy(without42(r)));
+ for(const r of roles42(a)){
+  const idx=list.findIndex(x=>x.rid===r.rid&&(joined||x.role===r.role));
+  if(idx>=0){const s=mergeOne(without42(r),list[idx]);s.role=list[idx].role;s.rid=list[idx].rid;list[idx]=without42(s)}
+  else{
+   const s=copy(without42(r));if(list.some(x=>x.rid===s.rid))s.rid=roleId42();
+   while(list.some(x=>x.role===s.role))s.role+=' (本機)';
+   list.push(s)
+  }
+ }
+ return readPlans({...list[0],others:list.slice(1)})
+}
+const roleId42=()=> 'r'+crypto.randomUUID().replaceAll('-','');
+function roleBar42(){
+ ui('role42').innerHTML=opts42(roles42().map(r=>[r.rid,r.role]),state.rid)
+}
+function box42(html){
+ const d=ui('pop42');d.innerHTML='<div class="row" style="justify-content:flex-end">'+btn42('關閉',"ui('pop42').close()")+'</div>'+html;
+ if(!d.open)d.showModal();d.scrollTop=0
+}
+function manage42(){
+ box42('<h2>角色管理</h2>'+roles42().map((r,i)=>`<article><strong>${esc42(r.role)} ${i?'':' · 使用中'}</strong><p>${r.items.length} 件裝備 · ${r.plans.length} 個方案 · ${r.items.filter(due42).length} 件可轉律</p><div class="row">${i?btn42('切換','switch42('+i+')',true):''}${btn42('重新命名','roleEdit42('+i+')')}${i?btn42('刪除','roleEdit42('+i+',true)'):''}</div></article>`).join('')+(joined?btn42('＋ 新增角色','roleEdit42(-1)',true):'<p>登入 Google 後可新增角色。</p>'))
+}
+function roleEdit42(i,del=false){
+ if(!joined&&i!==0)return;
+ const r=roles42()[i];
+ if(del){
+ if(!i||!confirm('刪除「'+r.role+'」及該角色全部方案和裝備？')||!confirm('刪除後無法復原，確定刪除？'))return;
+ planChange(()=>state.others.splice(i-1,1))
+ }else{
+ const name=prompt('角色名稱',r?.role||'')?.trim();if(!name)return;
+ if(name.length>32)return alert('角色名稱最多 32 字');if(roles42().some(x=>x!==r&&x.role===name))return alert('已有同名角色');
+ planChange(()=>{if(r)r.role=name;else state.others.push(without42(readPlans({element:'牽絲',style:'牽絲·玉',items:[],...blankPlan(),rid:roleId42(),role:name})))})
+ }
+ checkDueReminders();manage42()
+}
+function switch42(i,home=true){
+ if(!joined||i<1||!roles42()[i])return;
+ if(ui('view-add').classList.contains('active')&&!confirm('切換角色將清除未儲存的裝備表單，繼續？'))return roleBar42();
+ syncPlans();const list=roles42().map(without42),next=list.splice(i,1)[0];
+ const old=state;state={...next,others:list};if(!persist()){state=old;roleBar42();return}
+ epoch++;ref42='';filter42='';ui('pop42').close();resetForm();showActive();renderAll();if(home)switchView('overview')
+}
+const hour42=3600000,day42=24*hour42;
+const stamp42=t=>new Date(t+8*hour42).toISOString().slice(0,16);
+const time42=t=>t?Date.parse(/T\d\d:\d\d(:\d\d)?$/.test(t)?t+'+08:00':t):NaN;
+const reset42=(now=Date.now())=>stamp42((Math.floor((now+3*hour42)/day42)+3)*day42-3*hour42);
+function remain42(d,h){
+ if(d===''||h===''||!Number.isInteger(+d)||!Number.isInteger(+h)||d<0||d>3||h<0||h>23||24*d+(+h)>72)return '';
+ const now=Date.now(),t=now+(24*d+(+h))*hour42;
+ return stamp42(Math.max(Math.floor((now+3*hour42)/day42)+1,Math.round((t+3*hour42)/day42))*day42-3*hour42)
+}
+function setHours42(id){
+ const result=remain42(ui(id+'d').value,ui(id+'h').value);
+ if(!result)return alert('請輸入天數與小時，合計 0～72 小時');
+ if(id==='when42'){ui('notify42').checked=true;tx42.cool=result}
+ else {scannedTime42=result;ui('needTransfer').checked=true}
+ ui(id).value=result;
+}
+function hours42(id){return `<div class="row"><input class="input" style="width:68px" type="number" min="0" max="3" id="${id}d" aria-label="剩餘天數" value="0">天<input class="input" style="width:68px" type="number" min="0" max="23" id="${id}h" aria-label="剩餘小時" value="0">小時 ${btn42('換算至 05:00',"setHours42('"+id+"')")}</div>`}
+const pos42=it=>it.affixes.findIndex(a=>a.transferred);
+const bad42=n=>excluded(n)||['小屬攻','小無相','精準'].includes(n);
+const aff42=k=>ELEMENT_TYPES.includes(k.slice(1))?{name:k[0]+'屬攻',element:k.slice(1)}:{name:k,element:''};
+function pool42(it,i){
+ if(it.cheng||i<1||i>4||pos42(it)>0&&pos42(it)!==i)return [];
+ const used=it.affixes.slice(1).map(getGoalKey);
+ return getSecondaryPool(it.slot,it.weaponType).filter(n=>!bad42(n)).flatMap(n=>n==='大屬攻'?ELEMENT_TYPES.map(e=>'大'+e):[n]).filter(n=>!used.includes(n))
+}
+function suggest42(it,p,r=state){
+ const v=p.draft||p.saved,el=p.element,style=getStyleConfig(el,p.style);
+ const slots=DISPLAY_SLOTS.filter(d=>d.base===it.slot&&(it.slot!=='武器'||it.weaponType===(d.key==='主武器'?style.main:style.sub)));
+ const worn=slots.find(d=>v.equipped[d.key]===it.id);
+ const totals=map=>{
+  const counts={};
+  for(const id of Object.values(map)){
+    const gear=r.items.find(x=>x.id===id);if(!gear)continue;
+    for(const a of gear.affixes){const key=schemeKey(getGoalKey(a),el);counts[key]=(counts[key]||0)+1}
+  }
+  return counts
+ };
+ const results=[];
+ for(const ds of worn?[worn]:slots){
+ const map={...v.equipped,[ds.key]:it.id},t=totals(map);
+ const score=t=>Object.keys(v.goals).reduce((s,k)=>s+Math.min(t[k]||0,v.goals[k]),0);
+ const base=score(totals(v.equipped));
+ for(let i=1;i<5;i++){
+ const prev=schemeKey(getGoalKey(it.affixes[i]),el);
+ const wanted=pool42(it,i).filter(k=>(t[schemeKey(k,el)]||0)<(v.goals[schemeKey(k,el)]||0));
+ if(!wanted.length||t[prev]<=(v.goals[prev]||0))continue;
+ const gain=score(t)+1-base;
+ if(gain>0)results.push({i,wanted,gain})
+ }}
+ return results.sort((a,b)=>b.gain-a.gain)
+}
+const due42=it=>!it.cheng&&it.needTransfer&&!it.transferDone&&time42(it.transferTime)<=Date.now();
+const name42=it=>it.gearName||getItemTitle(it);
+const keys42=()=>roles42().flatMap((r,i)=>r.items.map((it,j)=>({r,i,it,j})));
+const date42=t=>t?String(t).replace('T',' ').slice(0,16):'未知';
+function left42(t){
+ const mins=Math.ceil((time42(t)-Date.now())/60000);
+ return !Number.isFinite(mins)?'冷卻未知':mins<=0?'可轉律':Math.floor(mins/1440)+' 天 '+Math.floor(mins/60)%24+' 小時 '+mins%60+' 分'
+}
+let tab42='提醒',scope42=false,ref42='',filter42='',group42='時間';
+function renderReminders(){
+ const p=planBy(ref42)||activePlan(),list=keys42();
+ const select=(arr,v,fn)=>`<select class="select" style="width:auto;max-width:100%" onchange="${fn};renderReminders()">${opts42(arr,v)}</select>`;
+ let html='<div class="row">'+['提醒','建議','目標達成'].map(t=>btn42(t==='目標達成'?t:'轉律'+t,"tab42='"+t+"';renderReminders()",tab42===t)).join('')+'</div><div class="row">';
+ if(tab42==='建議'){
+ html+=select(state.plans.map(s=>[s.id,s.style+' · '+s.name]),p.id,'ref42=this.value')+select([['0','目前穿戴'],['1','整個裝備庫']],scope42?'1':'0',"scope42=this.value==='1'")+'</div><p>目前角色 · '+esc42(state.role)+'　依目標條數缺口推薦</p>'
+ }else{
+ if(!roles42().some(r=>r.rid===filter42))filter42='';
+ html+=select([['','所有角色'],...roles42().map(r=>[r.rid,r.role])],filter42,'filter42=this.value')+select(['時間','角色','部位'].map(k=>[k,'依'+k+(k==='時間'?'排序':'分組')]),group42,'group42=this.value')+'</div><p class="muted">時間均為台灣時間 · 每日 05:00 重置</p>'
+ }
+ const rows=list.filter(o=>{
+ const {it,i,r}=o;if(it.cheng)return false;
+ if(tab42==='建議'){
+ if(i||!scope42&&!Object.values((p.draft||p.saved).equipped).includes(it.id))return false;
+ o.rec=suggest42(it,p)[0];return !!o.rec
+ }
+ return (!filter42||r.rid===filter42)&&(tab42==='提醒'?it.needTransfer&&!it.transferDone:it.achieved)
+ });
+ const group=o=>tab42==='建議'||group42==='時間'?'':group42==='角色'?o.r.role:o.it.slot;
+ rows.sort((a,b)=>group(a).localeCompare(group(b))||(b.rec?.gain||0)-(a.rec?.gain||0)||time42(a.it.transferTime)-time42(b.it.transferTime));
+ let last='';
+ for(const o of rows){
+ const {r,i,j,it,rec}=o,k=pos42(it);
+ if(last!==group(o))html+='<h3>'+esc42(last=group(o))+'</h3>';
+ html+=`<article><div class="row"><strong>${esc42(name42(it))}</strong><span class="tag">${esc42(r.role)} · ${esc42(it.weaponType||it.slot)}</span></div>
+ <p>${rec?'第 '+(rec.i+1)+' 條 '+esc42(getGoalKey(it.affixes[rec.i]))+' → '+esc42(rec.wanted.join('、'))+' · 可多達成 '+rec.gain+' 條':(k>0?'第 '+(k+1)+' 條［轉］'+esc42(getGoalKey(it.affixes[k])):'未轉律')+'　期望 '+esc42(it.wants?.join('、')||'未設定')}</p>
+ <b>${left42(it.cool||it.transferTime)}</b>　${it.needTransfer&&!it.transferDone?'提醒 '+esc42(date42(it.transferTime)):''}
+ ${it.transferNote?'<p>舊備註 · '+esc42(it.transferNote)+'</p>':''}
+ <details><summary>完整詞條</summary>${it.affixes.map(a=>esc42(summaryOf(a))).join('<br>')}</details>
+ <div class="row">${btn42('設定／登錄轉律','open42('+i+','+j+')',true)}${btn42('圖片更新','image42('+i+','+j+')')}${it.needTransfer&&!it.transferDone?btn42('關閉提醒','off42('+i+','+j+')'):''}</div></article>`
+ }
+ ui('reminderList').innerHTML=html+(rows.length?'':'<p class="empty">目前沒有符合條件的裝備</p>')
+}
+function off42(i,j){planChange(()=>{Object.assign(roles42()[i].items[j],{needTransfer:false,muted:true})});checkDueReminders()}
+function checkDueReminders(){
+ roleBar42();
+ const due=keys42().filter(o=>due42(o.it));
+ for(const id of ['navRemindCount','mobRemindCount','dueBanner']){
+ const e=ui(id);e.style.display=due.length?'flex':'none';if(id!=='dueBanner')e.textContent=due.length
+ }
+ ui('dueBannerText').textContent=due.length+' 件裝備可轉律';
+ for(const {it,r} of due){
+ const id=[joined?account.uid:'guest',r.rid,it.id,it.transferTime].join(':');
+ try{if(!notifiedIds.has(id)&&'Notification' in window&&Notification.permission==='granted'&&!localStorage.getItem('sent42:'+id)){
+ new Notification('BB配裝器 · '+r.role,{body:name42(it)+' 可轉律',tag:id});notifiedIds.add(id);localStorage.setItem('sent42:'+id,'1')
+ }}catch{}
+ }
+ renderReminders()
+}
+function popup42(){
+ const due=keys42().filter(o=>due42(o.it));
+ if(!due.length||document.querySelector('dialog[open]'))return;
+ box42('<h2>可轉律 · '+due.length+' 件</h2>'+due.map(({r,it})=>'<p>'+esc42(r.role)+' ｜ '+esc42(name42(it))+'</p>').join('')+btn42('前往提醒中心',"ui('pop42').close();tab42='提醒';filter42='';switchView('reminders')",true))
+}
+function image42(i,j){
+ if(i){const target=roles42()[i];if(!confirm('切換至 '+target.role+' 更新這件裝備？'))return;switch42(i);if(state.rid!==target.rid)return}
+ startUpdate(state.items[j].id);ui('imgInput').click()
+}
+let tx42;
+function open42(i,j){
+ const r=roles42()[i],it=r.items[j];if(it.cheng)return;
+ tx42={r,it,plan:i||tab42!=='建議'?r.activeId:(ref42||r.activeId)};
+ paint42(it.intent,it.wantsSet||it.wants?.length?it.wants:undefined)
+}
+function paint42(pos,targets){
+ const {r,it,plan}=tx42,p=r.plans.find(x=>x.id===plan)||r.plans.find(x=>x.id===r.activeId);
+ const hints=suggest42(it,p,r);
+ const fixed=pos42(it),i=fixed>0?fixed:pos||hints[0]?.i||1;
+ const pool=pool42(it,i),rec=hints.find(h=>h.i===i)?.wanted||[];
+ tx42.i=i;
+ box42(`<h2>${esc42(name42(it))}</h2><p>${esc42(r.role)} · ${left42(it.cool||it.transferTime)}</p>
+ <label>參考方案<select class="select" onchange="tx42.plan=this.value;paint42()">${opts42(r.plans.map(x=>[x.id,x.style+' · '+x.name]),p.id)}</select></label>
+ <label>轉律位置 ${fixed>0?'· 已固定':'· 完成後永久固定'}<select class="select" ${fixed>0?'disabled':''} onchange="paint42(+this.value)">${opts42(it.affixes.map((a,k)=>[k,'第 '+(k+1)+' 條 ｜ '+summaryOf(a)]).slice(1),i)}</select></label>
+ <h3>期望詞條 · 可複選</h3><div class="row">${pool.map(k=>`<label class="pick42"><input type="checkbox" name="wish42" value="${k}" ${(targets??rec).includes(k)?'checked':''}>${rec.includes(k)?'★ ':''}${k}</label>`).join('')}</div>
+ <p class="muted">★ 方案缺口推薦 · 任一達標即停止提醒</p>
+ <label>實際轉律結果<select id="result42" class="select" onchange="next42()"><option value="">只調整目標與提醒</option>${opts42(pool.map(k=>[k,k]))}</select></label>
+ <input class="input" type="number" id="value42" min="0" step="0.1" placeholder="實際獲得數值" hidden>
+ <label><input type="checkbox" id="notify42" ${it.needTransfer&&!it.transferDone?'checked':''}> 開啟提醒</label>
+ <label>提醒時間（台灣）<input class="input" id="when42" type="datetime-local" value="${esc42(it.transferTime||it.cool||reset42())}"></label>
+ ${hours42('when42')}<p id="hint42" class="muted">登錄新結果時自動計算下次時間，可再調整。</p>
+ ${btn42('儲存設定','commit42()',true)}`)
+}
+function next42(){
+ const k=ui('result42').value,hit=chosen42().includes(k);
+ tx42.cool='';ui('value42').hidden=!k;
+ ui('pop42').querySelector('button.btn-primary').textContent=k?'已轉律 · 確認更新':'儲存設定';if(!k){ui('notify42').checked=tx42.it.needTransfer&&!tx42.it.transferDone;ui('when42').value=tx42.it.transferTime||tx42.it.cool||reset42();ui('hint42').textContent='只調整目標與提醒'}if(k){ui('notify42').checked=!hit&&!tx42.it.muted;ui('when42').value=reset42();ui('hint42').textContent=hit?'目標達成，將停止提醒。':'預計解除冷卻 '+date42(reset42());ui('value42').focus()}
+}
+const chosen42=()=>[...document.querySelectorAll('[name=wish42]:checked')].map(x=>x.value);
+function finish42(it,k,when,enabled,cool){
+ it.achieved=it.wants?.includes(k)||false;it.transferDone=false;
+ it.cool=cool||reset42();it.needTransfer=enabled&&!it.achieved;
+ it.transferTime=when||it.cool;it.muted=!enabled&&!it.achieved;
+ delete it.previous
+}
+function commit42(){
+ const {r,it,i}=tx42,k=ui('result42').value,w=chosen42(),when=ui('when42').value,on=ui('notify42').checked;
+ if(!roles42().includes(r)||!r.items.includes(it)||it.cheng)return;
+ if(on&&!when)return alert('請設定提醒時間');
+ const next=copy(it);next.intent=i;next.wants=w;next.wantsSet=true;
+ if(k){
+ const a=aff42(k),n=ui('value42').valueAsNumber;
+ if(!pool42(it,i).includes(k)||!(n>0&&n<=maxOf(a.name))||!ui('value42').checkValidity())return alert('請核對詞條與數值，上限 '+maxOf(a.name));
+ if(!confirm('第 '+(i+1)+' 條：'+getGoalKey(it.affixes[i])+' → '+k+' '+n+'。確認已在遊戲中完成轉律？'))return;
+ next.affixes[i]={...a,count:n,percent:usesPercent(a.name),transferred:true};
+ finish42(next,k,when,on,tx42.cool);
+ }else{
+ if(tx42.cool)next.cool=tx42.cool;next.needTransfer=on;next.transferTime=on?when:(it.transferTime||'');next.transferDone=false;next.muted=on?false:(it.needTransfer||it.muted||false);
+ if(on||stable24(w)!==stable24(it.wants||[]))next.achieved=false;
+ }
+ if(planChange(()=>Object.assign(it,next,{previous:next.previous}))){ui('pop42').close();renderAll()}
+}
+function valid42(old,it){
+ const i=pos42(it),j=old?pos42(old):-1;
+ if(j>0&&i!==j)return '已轉律位置固定在第 '+(j+1)+' 條，不能移除或改到其他位置。';
+ if(i<1)return '';
+ const k=getGoalKey(it.affixes[i]);
+ if(j===i&&getGoalKey(old.affixes[i])===k)return '';
+ if(bad42(it.affixes[i].name)||old&&!pool42(old,i).includes(k))return '不能轉出此詞條，請核對位置及原始資料。';
+ if(old&&it.affixes.some((a,z)=>z!==i&&!sameLine(a,old.affixes[z])))return '其他位置的詞條與原裝備不符，請核對。';
+ return ''
+}
+function infer42(img){
+ const f=clock42(img);if(!f)return '';
+ const chars=f.chars,day=classify(chars[1],tick42.filter(t=>t[0]==='天'));
+ if(!chars[1]||day[1]>.21)return '';
+ const digit=ch=>{const [v,e]=classify(ch,[...tick42.filter(t=>t[0]!=='天'),...glyphs[2]]);return e<.21?v:'?'};
+ const d=digit(chars[0]),h=chars.slice(2,4).filter((_,i)=>f.sp[i+2][1]-f.sp[i+2][0]>=5).map(digit).join('');
+ return /^\d$/.test(d)&&/^\d{1,2}$/.test(h)?remain42(d,h):""
+}
+function readPanel42(f){
+ const [name,cost]=classify(f.title,add42.titles);
+ if(cost>.12&&!editing())return '';
+ const header=cost<=.12?'武器繩鏢':editing().slot+editing().weaponType;
+ const result=[header];if(f.partial)result.push('待確認 待確認');
+ for(const row of f.rows){
+ const [k,e]=classify(row.label,[...add42.labels,...barModel.labels]);
+ const ds=(row.digits||[]).map(x=>classify(x,[...add42.numbers,...barModel.numbers])),n=ds.map(x=>x[0]).join('');
+ result.push((e<.12?k:'待確認')+' '+(ds.every(x=>x[1]<.12)&&/^\d{2,3}$/.test(n)?n.slice(0,-1)+'.'+n.slice(-1)+(row.pct?'%':''):'待確認'))
+ }
+ return result.join('\n')
+}
+let scan42=null;
+function compare42(cool){
+ const rows=readAffixSlotsFromDOM(),slot=ui('itemSlot').value,type=ui('itemWeaponType').value,title=ui('gearName').value;
+ if(cool&&!ui('cheng').checked){
+ ui('needTransfer').checked=true;ui('actionChoice').value='next';ui('transferTime').value=cool;toggleTransferFields();
+ ui('ocrStatus').textContent+=' ｜ 冷卻推算 '+date42(cool)+'（請核對）'
+ }
+ const old=editing();
+ if(old){
+ if(old.muted&&cool){ui('actionChoice').value='keep';reminderChoiceChanged()}
+ fill42(old,rows);
+ return
+ }
+ const candidates=state.items.map((it,j)=>{
+ if(it.slot!==slot||slot==='武器'&&it.weaponType!==type)return null;
+ let hits=0,match=0;
+ rows.forEach((a,i)=>{const b=it.affixes[i];if(a.name&&sameLine(a,b)){match++;if(a.count===b.count)hits++}});
+ const named=title&&it.gearName===title;
+ return hits>=3||match>=4||named?{it,j,score:hits*4+match+(named?5:0)}:null
+ }).filter(Boolean).sort((a,b)=>b.score-a.score);
+ if(!candidates.length){
+   if(!old&&state.items.length)ui('scanHint').textContent+=' 未找到相符裝備，可從裝備庫選取原件更新。';
+   return
+ }
+ scan42={rows,cheng:ui('cheng').checked,title,cool};
+ box42('<h2>比對裝備 · '+esc42(state.role)+'</h2>'+candidates.map(({it,j})=>`<article><strong>${esc42(name42(it))} #${it.id.slice(-4)}</strong>${rows.map((a,i)=>'<p>'+(i+1)+'. '+esc42(summaryOf(it.affixes[i]))+' → '+(a.name?esc42(summaryOf(a)):'未辨識，保留原值')+'</p>').join('')}${btn42('更新原裝備','match42('+j+')',true)}</article>`).join('')+btn42('新增為另一件裝備',"ui('pop42').close()")+btn42('取消',"ui('pop42').close();resetForm()"))
+}
+function fill42(it,rows){
+ const filled=rows.map((a,i)=>!a.name?it.affixes[i]:a.count==null&&sameLine(a,it.affixes[i])?it.affixes[i]:a);
+ renderAffixSlotsEditor(filled);refreshGrowth()
+}
+function match42(j){
+ const {rows,cheng,title,cool}=scan42;ui('pop42').close();startUpdate(state.items[j].id);scannedTime42=cool;
+ ui('cheng').checked=cheng||!!editing().cheng;
+ if(title)ui('gearName').value=title;
+ fill42(editing(),rows);
+ if(cool&&!editing().muted&&!ui('cheng').checked){ui('actionChoice').value='next';reminderChoiceChanged();ui('transferTime').value=cool}
+}
+function panel42(img){
+ const c=document.createElement('canvas'),w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
+ if(!w||w*h>12000000)return;
+ const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+ const data=ctx.getImageData(0,0,w,h).data;
+ const g=(x,y)=>data[4*(Math.round(y)*w+Math.round(x))+1]||0;
+ const bars=[];
+ for(let y=50;y<h;y++){
+  let l=0;
+  for(let x=0;x<w;x++){
+   if(g(x,y)<130||g(x,y)-g(x,y-9)<38){l=x+1;continue}
+   if(x-l>Math.max(120,w*.17)&&(!bars.length||y-bars.at(-1).y>15)){bars.push({x:l,y});break}
+  }
+ }
+ for(let i=0;i<bars.length-4;i++){
+  const {x,y}=bars[i],s=(bars[i+4].y-y)/540;
+  if(!bars.slice(i,i+5).every((b,j)=>Math.abs(b.x-x)<6&&Math.abs(b.y-y-135*s*j)<6))continue;
+  const total=bars[i+5]&&Math.abs(bars[i+5].y-y-675*s)<6?6:5;
+  const f=(l,t,r,b,m)=>feature(Array.from({length:r-l},(_,u)=>Array.from({length:b-t},(_,v)=>Math.max(0,g(x+(l+u)*s,y+(t+v)*s)-108))),m,16);
+  const rows=bars.slice(i,i+total-1).map(b=>{
+    const t=Math.round((b.y-y)/s)-59,sp=[];
+    for(let u=0;u<466;u++){
+     let n=0;for(let j=0;j<39;j++)if(g(x+u*s,y+(t+j)*s)>128)n++;
+     if(n){if(!sp.length||u>sp.at(-1)[1]+1)sp.push([u,u]);else sp.at(-1)[1]=u}
+    }
+    const dot=sp.findLastIndex(([a,b])=>b-a<=4&&a>80);
+    if(dot<3||!sp[dot+1])return {sp};
+    const plus=sp.findLastIndex(([a,b],k)=>k<dot-1&&b-a>=9&&b-a<=15&&Array.from({length:b-a+1},(_,m)=>g(x+(a+m)*s,y+(t+10)*s)).every(z=>z<130));
+    if(plus<0)return {sp};
+    return {sp,label:f(0,t,sp[plus][0]-2,t+39,70),digits:sp.slice(plus+1,dot+2).filter(([a,b])=>b-a>4).flatMap(([a,b])=>b-a>=20?[[a,(a+b)>>1],[((a+b)>>1)+1,b]]:[[a,b]]).map(([a,b])=>f(a,t,b+1,t+39,14)),pct:!!sp[dot+2]};
+  });
+  return {rows,title:f(-125,-315,185,-231,72),partial:total===5}
+ }
+}
+function clock42(img){
+ const p=locate(img);if(!p)return;
+ const s=p.d/46.4,g=(a,b)=>p.g(p.x+a*s,p.y+b*s)||0;
+ let best=0,x,y;
+ for(let i=215;i<263;i++)for(let j=-65;j<-39;j++){
+ let v=0;for(let a=-11;a<=11;a+=2)for(let b=-11;b<=11;b+=2)if(a*a+b*b<136&&g(i+a,j+b)>128)v++;
+ if(v>best){best=v;x=i;y=j}
+ }
+ if(best<75)return;
+ const sp=[];
+ for(let a=17;a<173;a++){
+ let ink=0;for(let b=-13;b<=13;b++)if(g(x+a,y+b)>115)ink++;
+ if(ink){if(!sp.length||sp.at(-1)[1]<a-1)sp.push([a,a]);else sp.at(-1)[1]=a}
+ }
+ const chars=sp.map(([l,r])=>feature(Array.from({length:r-l+1},(_,a)=>Array.from({length:29},(_,b)=>Math.max(0,g(x+l+a,y+b-14)-95))),12,16));
+ return {sp,chars}
+}
+
+const add42={"labels": [["小外", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAABAAAAAAAAAACAAAAAAABDAAAAAAAAAAAAEEBIJAAAAAAAAHDAAAAAAACEAFJAAAAAAAAAAGCAAAAAAAABJAAAAAAAEHAEIDAAAAAAAAHHCIHAAAAAAAAIFAAAAAAAFIAFKAAAAAAABAAIBAAAAACEDEHAAAAAABGGEFFFBAAAAAAAEIFJBAAAAAAAAHEAAAAAAAIGEEIAAAAACIFBAJDBAAAADLEGGFFBAAAEGHGDDFAAAAAAAACHIFDFBAAAAAAHEBBAAAADGCJEKEBAAAAFACGJGHAAAAAJBEEHAAAADGHJEDHDAAAAAACHEIHDBCBAAACBAGFCIBAAAGEDIEJGMFAAAFAAGGEJAAAAAGBDAIAAAADGGGECIGBAAAAAAEGIDEJDAAAAFBAFFAHJAABCGHFEIAHHAAAGDCICGHAAAAAFBFGHAAAAAEGDFFBIFBAAAAAFHIEDJCAAACJAAFFABIAAAAEIBEJAABACGGCDIAIEAAADFICBLFAAAAAAACIHBAAAAAAAAFHGCKGAAAACGAAFFAAAAAAAIDAEJAAAABBABJEAHBAACKGAADLHAAAAAAABJFDEAAAAAAAHIIEGJEAAAAAAELFAAAAAAEEAAEJAAAAAAAGGBFIAAAAAAACFCJGAAAACCEJDDGBAAAAACJDGCACLICAAAABMDAAAABEDAAAFJAAAAAACEAAIEAAAAAAADBACNJDAAAAAHAAAAAAAAAAAAEAAACEBAAAAABAAAAAABAAAAEGAAAAAAAAAABAAAAAAAAAAAADECAAAADGAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["繩鏢武學增傷", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAABAAABDAAAAAAAEGAAAAAAABDCECFAAAAAEBABAFCAAAAACAEEAAAAAAAAAGGEFFGHAAAABJACHJGAAAAAAAEKEDAAAAAHGDICKAAAAAIHAIDJCAAAAAJALIFEAAAAAAAIDHKKDIAAAAGJFCHKIDAAABFFFJDGAAAAAIHBFDJAAAAAFHAEFIGBAAADJEJGHBAAAAAACGGGKLHEAAAAHCBGIJKGAAACGCAKDHEAAAAFJFJFJAAAAAFIGFIIOHAAAIDCIFKFAAAAAAGJJDJKGEAAAEIIBFHGFBAACFFGFLGIFAAADJJEGGHLEAACIKJGHEJDAADMEAHFJCAAAAAAAGDHJKDIAABFFKDAFGCAAADGCFAJEAAAAAJGDCGEAFCAAAFGHJKFGAAAGHGCHIGGGAAAAAFJGIIKHJAABCFJEAFFDDAAABBHHJGAAAAEJADELIAAAAAAFHEHGDAAABCGGEMHFDCAAAAAFFDHIKHIAAAAFIGCGJFEAAADHGEEKAAAABCABEJGICAAADJGBEEJEAAAAGGEKHHHBAAAAADEGHJKJGDAAAEKCDCHEBAAAFJJFBKCAAAABGFFNHHDAAENGAAJFJFAAAAHGDHIHKBAAAAAGDCBGHAAIBADHEBGCHGHAAAELGBAFKFEAAAAAAJAAAAABCAAAJGJFAAAAJFCGHFIAAAAAABAAACIKKLCAAAAABGJACAAAAAAAAAKSGAAAABIJAAAAAAAAAAJFMFAAAAIFCEELCAAAAAAAAAAABDCAAAAAAAABCAAAAAAAAAAABHDAAAAAFFAAAAAAAAAACAFCAAAABBAADFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["小外", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEBAAAAAAAABAAAAAAAAAAADEAAAAAAAAAACAAAAAAAAAADAAAAAAACEAAAAAAAAAAAAGGDLLAAAAAAAAJEAAAAAAADFAFLAAAAAAAAAALDAAAAAAAABLAAAAAAAHLBGKEAAAAAAAAJJDLJAAAAAAAALHAAAAAAAHKAGLAAAAAAABAAMCAAAABDFFGJAAAAAADKKFIHICAAAAAAAGLGMCAAAAAAAAKHAAAAAAALJFFLAAAAAEKHBAMFBAAADIOFKJHHCAAAGKMJFEHBAAAAAAADKKIGICAAAAAAJHBBAAAAEJFOGNGCAAABIADJNJJAAAAALBGFKBAAADHKNGFLFAAAAAADJHMIFEEBAAADCAIHDKCAABKGFLFLJPFAAAHAAHHFKAAAAAJBEBLAAAAEJIJGFLIBAAAAAAGJKFFLEAAAAICAIIAJLAACEIKHFKBIIAAAJFDJDHIAAAAAJCGJKAAAAAGJGJJCKHBAAAAAGLKGFNDAAADNAAIIACJAAAAFKBFLAABADIJEEKAKFAAAEHKEBPGAAAAABAELJCAAAAAAAAFKJEOIAAAADHAAIIAAAAAABLEAGLAAAABDABNFAKBAADMHBAEQJAAAAAABDMIGFAAAAAABILLHILFAAAAAAFOHAAAAABHGAAGLAAAAAAAHIBHLAAAAAAACHDLHAAAACEFMFGIBAAAAAELEJFADPLCAAAACOEAAAABGEAAAGLAAAAAACFAALFAAAAAAAEBADRMEAAAAAJAAAAAAAAAAAAHBAADFCAAAAABAAAAABBAAAAGIAAAAAABAAABAAAAAAAAAAAAEFDAAAAEIAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["會心", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAAAAAAAAAAAAACMNBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKMFFFCAAAAAAAAAAAAAAAAAADMOJJFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGGKNKHIKEAAAAAAAAAAAAAAAACIMLGFGIJHDAAAAAAAAAAAAAAGGEBAABEFBAAAAAAABEDBDKGGEAFJDAAAAAAAAAAAAAAFOMFFHGFGMRQMIFBAAAAAAAAAAKUIAAAAFQPGAAAAAAAFHDMJKOECDAAAAAAAAAAAAABDFGIKEHNLIIOMEHIHEBAAAABBCCABFCAAAAACKHAAAAAAADFEGIHDFDFKFAAAAAAAAAAACCAAAJCFLMILRFAAAAAAAAAEMEBHCAAAAAAAAAAAAAAAAAGMGEMMKEGFADDAAAAAAAAAAAAAAAAIHEGGFIGAAAAAAAAAAISFAHMCAAAAHICAAAAAAAAABBACDBNJABDFGHCAAAAAAAAAAAAAACHFDFGJCAAAAAAAAAAJKBABILLHFFHPOHCAAAAAEHGGFFFFPNFFGHJKFAAAAAAAAAAAAAABNKEDCKCAAAAAAAAAAAAAAAACJNQRSUTPFAAAAAAAAAAAAAMJAAAAAAAAAAAAAAAAAAAAABMMHFGKAAAAAAAAAAAAAAAAAAAABDEFEBAAAAAAAAAAAAAAMIAAAAAAAAAAAAAAAAAAAAAAGIHGLKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALHAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["[轉]敏", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJEAAAAAAHKCAAAAAAAAAAAAAAAAAAAACDAAAAAAABEAAAAAAAAAAAAAAAAAAAAAAAAAAAASMAAAAAAMSGDBAAAAAAAAAAAAAAAAAAIRGAAAAAAFREAAAAAAAAAAAAAAGKGEBAAAAADFEROGDABCEOSKJEAAAAAADFIICAAAAAADONHFHHEBBLRBAAAAAAAAAAAAAALODAAAAAABDEFQNFHCFKFORHOSHAAAAAAALPEAAAAAGNIFGHFCAAHNGBCFGDAAAAAAAAAALNCAAAAAABLNHQNFMGDKBNRJPPEAAAAAAALODAAAAEJMIEDDLFACJIFOIFFCAAAAAAAAAALNCAAAAAAAJPIQMEIBAIHPRJLFAAAAAAAALODAAAAAGRIIJCSLBEDAAWLAAAAAAAAAAAAALNCAAAAAAAGOKRNGIADHHNOGJJEAAAAAAALODAABDFNTJHJGUOFGKFDQEAAAAAAAAAAAAALNCAAAAAAABFHRMFEACGJIJMIJIJGCAAAALODAACEIQNGLGBRGAAELRGAAAAAAAAAAAAAALNCAAAACGHHHGSNHECGHGGHOJGGGFCAAAALODAAAALRLHMMJRKFBFNQJDAAAAAAAAAAAAALOCAAAAAAAAAARIAAAAEFAAKEAAAAAAAAALODAAAAEGGFFGOKFGHJHCMPNHDAAAAAAAAAALOCAAAAAAAAAARHAAAAAACFLDAAAAAAAAALODAAAAAAACKPSBCFDAAAAEKPLHDAAAAAAAALPCAAAAAAAAAAFCAAAAAACJJAAAAAAAAAALODAAAAAAAAGLHAAAAAAAAAAAAAAAAAAAAAALPDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALODAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAINJGCAAAAAAAAAAAAAAAAAAAAAAAAAAAEIMKDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["繩鏢武學增傷", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEAAAAAAAABACBDAAAAAAAAAACAAAAAAAACBAAAAAAAAADEAACGEAAAAAFBCHHHBAAAAAAAKBAAAAAAEGEJCJAAAAAHBBGCJDAAAAAGAJFFEAAAAAAAHFFILKKAAAABLGBIJGCAAAAACFKDHAAAAAJHBFBJAAAAAICAJEGBAAAACLDJHHDAAAAAAAHDGJMLGAAAAGICEJKKKAAACHGGKECAAAAAGIEJDIAAAAAHCEFHHLEAAAHHFHENEAAAAAAHJKDJLKEAAABJICHJIHHAAAACFFNKHFAAAAFLGJHKICAACJFKHIELEAACLEBGENEAAAAAADHFFJKJJAAAGEHBDGEBAAACHGKHHIAAAAAHIHFGEBLFAACHAIFIEJAAAIKGAECGDEAAAAABGFHGKJJAABEDLDAFGCAAAAAAGHFJAAAACJAEEIHAAAAAAGAHGIEDAACEFGFJHFGHAAAAAGGFHJKJJAAAACIECGHFHBAADHGJDJAAAADFADDHEDAAAAAIDCDEHCAAAAGGFLHGFBAAAAABCFIKLMIBAAAFJDBDHBAAAAEMGICJEAAAABGFFMHKDAABIHAFJAIFAAAAHGDHKJKCAAAAAHEDEJKGCFAABHIDGCHEIAAAGQIGCELDCAABEDBKAAAAABGBAFMDIGAAAAJGCGIEKAAAAAAFAAAFLHHOCACFABEFJAFAAADHBAAAKSGAAAABDKAAAAAAAAAFMELFAAAALFBGEMGAAAAAAAAAAAEHHFAAAAAAAEEAAAAAAAAAAABKFAAAABIIAAAAAAAAACGAIDAAAAECCBFHBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["小外", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAABAAAAAAABCAAAAAAAAAAAADFDGIAAAAAAAAFBAAAAAAAACAAJAAAAAAAAAAGBAAAAAAAAAIAAAAAAAEJBDFCAAAAAAAAKLFGNAAAAAAAAMHAAAAAAAALAALAAAAAAAAAALDAAAAAAABFLAAAAAABJKDHJIBAAAAAAAHLELJAAAAAAAAKHAAAAAAAFLAALAAAAADHHBAKAAAAACJJEJFCGBAAAFLKJDFJCAAAAAAAEIFIGICAAAAAAJHBCAAAAEJDIFMFDAAADMFFJMGIAAABHJDFBIFBAAEHLLFEKDAAAAAACJHMIGDEBAAABDAIIDLFAAAJHCLCLFOGAAAHAAIIGLAAAAFJCFBLAAABFJJIFFMJBAAAAAAFJKFFLEAAAAFHAIIAFOCABELKLALAFJAAAJFDKDHIAAAAFIDIIKAAAAAGJFIGCLHBAAAAAGKKGEKDAAAANGAIIAAKEAAADMEALAABADJJDEJAKFAAADJJCBOGAAAAAAAELHAAAAAAAAAFKJELKAAAAAIBAIIAAAAAABKIAALAAAABDABNFAKBAABKGAAGPIAAAAAABDNHFFAAAAAABJKLHIKFAAAAAAEOHAAAAABHIBAALAAAAAAAIIBHLAAAAAAAFIDLHAAAADEFMFHIBAAAAAEMEJFACOLCAAAACPEAAAAAFFAAABMAAAAAACGAALFAAAAAABEAADQLCAAAAAJAAAAAAAAAAAAGBAADFCAAAAACAAAAAABAAAACJAAAAAAAAAABAAAAAAAAAAAADFBAAAAEIAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["會心", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGDAAAAAAAAAAAAAAAAAAAAAADPPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEPLEGGCAAAAAAAAAAAAAAAABGMMHHHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDEFKJGFGIFAAAAAAAAAAAAAAACLPJGHFHNLEAAAAAAAAAAAAAAHLIEAABGIDAAAAAAAADFBBGICGADKIAAAAAAAAAAAAACHNMFEIHFFNRNLJIFBAAAAAAAAADNKBAAACJQLAAAAAAADIEILJMHAEHCAAAAAAAAAAACFHEEKDELJHIPLACDDDBAAAABBBEBAAAAAAAAAEHAAAAAAACGEAEIDEKEILDAAAAAAAAAACCAAAIDFLMILRFAAAAAAAAAAIGAIGAAAAAAAAAAAAAAAAADKIEKONLFJEADCAAAAAAAAAAAAAAAGGFIJJJFAAAAAAAAAAEPHACJICAAAAGGBAAAAAACCACCEIHKTKFFFHKFAAAAAAAAAAAAAACKHFHIMDAAAAAAAAAAGKBAADMPLIGFKUNDAAAAACHIIHGHHLULGFEEGEAAAAAAAAAAAAAABNJDCBKCAAAAAAAAAAAAAAAAAFKMNNOPNGAAAAAAAAAAAAAHTGAAAAAAAAAAAAAAAAAAAABMMHFHLBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHTGAAAAAAAAAAAAAAAAAAAAAFHFEIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGPDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["[轉]勁", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIGAAAAAAHPFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGCAAAAAAAAAAAAAABBAAAAAAAAAALOHHCBEFLTKGEAAAAAAAAAAAAAABEGHHIIIIHIEAAKTIAAAAAAAAAAAAAINHEBAAAAACEENOHIDDIINTKIJDAAAAACFGKEAAABDFJGFHBFIDAAALQFAAAAAAAAAAAAALQDAAAAAAAEIGONGLJGOLMSKLUJAAAAAAAAKEAAAAAEJCGHFLHAAABOOHHEAAAAAAAAAAAMQDAAAAAAAGOGMMDLLCLNMSMNLCAAAAAAAAKEAAAAAGJDFHGFHFDFJPIGLSIAAAAAAAAAAMQDAAAAAAAFOHLMGOIAFIMRJJHCAAAAAAAAKEAAAAAAHHBGIHGCABKMAAIUJAAAAAAAAAAMQDAAAAAAACJINMGIECHJKMKJLFAAAAAAAAKEAAAAADHHMMJJICAHRIAALQFAAAAAAAAAAMQDAAAACFGFFFNNFFDEGGFGONFGIHCAAAAAKEAAAAAAAAKNAAAAGQOCABOLBAAAAAAAAAAMPDAAAADGHHFCNJAACGJKDALKAAAAAAAAAAKDAAAAAABDNPFFFGPLCAAHOEAAAAAAAAAABMPCAAAAAAAAAAMIAAAADIEALKAAAAAAAAAAJDAAADIKIHHFCAEKGBAEIQLAAAAAAAAAAABMPCAAAAAAAAABJGAAAAAACJRIAAAAAAAAAAJDAAAAAAAAAABEIEAAAMUNDAAAAAAAAAAABMPDAAAAAAAAAABBAAAAAABGJDAAAAAAAAAAKEAAAAAAAAAAABBAAAACEBAAAAAAAAAAAABLSKFCAAAAAAAAAAAAAAAAAAAAAAAAAAADHHNFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFJJGCAAAAAAAAAAAAAAAAAAAAAAAAAAADIHHCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]], "numbers": [["5", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDDDDDDDCAAAADSLLLLLLKIAAAAQVAAAAAAAAAAABTLABBAAAAAAAAIUMJIJMOFAAAAAEHDAACGSSNAAAAAAAAAAANSVAAAAAAAAAAFTSHANQKGFFJKLNKEAAFIHIIHIHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["6", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACFAAAAAADHJHGFGGAAAABLRMFAAAAAAAAJQPFAAAAAAAAAKVVGKOMMNNJHAATUUNMIGGHOUVHGUTJBAAAAAATWRGSSAAAAAAAISUEALONJFEGKNQKFAAABGGIHHHEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["0", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGHGCAAAAADIONKKKKLOMEAGRUODAAAACNWMHSUMCAAAAAAKUTLUMCAAAAAAAKUQQUKAAAAAAADOWMUTJAAAAAACLTRGQUKAAAAACKTRGAHQQLHFILNNKEAAACFHIIIHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["5", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGMMMMMLMMIAAAFQQKKKKKKJFAAALVKAAAAAAAAAADOTMJJHGEBAAAAFNNKIKOUUNEAAAAAAAAAAJVXLAAAAAAAAABLVVJAHDAAAAADMUSIBAQOLJIIKMMJDAAAABCDDBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["9", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGIMNONKGCAAFMRQLHFFHPUOJMRVODAAAAAJTUUVVUKAAAABFPWVVJOUSLIIKPRTVTRADHKNOOMIIPUMEAAAAAAAAFORKDAAAAAACFMQNFAAAFFGIIIIHDBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["7", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFFFFFFFFFEEEBIMOOOOONNNQTMDAAAAAAAABHQMCAAAAAAAADMPIBAAAAAAAAGQOEAAAAAAAAAHRNDAAAAAAAADMQKCAAAAACAAFQSGAAAAAAACCIPNEAAAAAAAAACGEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["4", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFBAAAAAAAAAFOTWDAAAAAAAFOTUWWAAAAAAGPPKDUXNAAAAFPSIAACXXBAAALTMCAAANYWAALRXQLMMMLVXVLKHIIHIIIIOVXHHGAAAAAAAARXSAAAAAAAAAAAIIEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCHHGGJJMMJJQQRRUUIIIIHHDDXXWWOOAAAAAAFFXXXXCCAAAAAASSXXTTAAAAAABBWWXXHHAAAAAALLWWWWAAAAAAAAVVYYLLAAAAAAHHWWXXBBAAAAAAGGIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["9", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDFGFCAAAAADJNPPOPQROGAEKTTMGCAACNWTQTUWMBAAAAALWWWTUWOEBACGLSWVVEJPSTPOPPNQWQKAABEHHGEBGRSIAAAAAAABDJPOGBAAAACGJMNLFBAAAFFFHIGECAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["0", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDFGFDAAAAABFLOPPPPPOICAFOURIDBABFPUMGRVPEAAAAAAKVTNWQGAAAAAAALVTUVKAAAAAAAFPVNWVKAAAAAAALVUJUWLAAAAACJSSJCMVSJDADIOTQGAACGKLJIJKJGCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["4", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEDBAAAAAAAADKQTLCAAAAAAAKRTVVKAAAAAADJMGLVRGAAAADKPMACMVLBAABGPPHBAGQVLAAHOSRNKLLPVVQKFGHHHHHHKSVOIGDAAAAAAAIUUJAAAAAAAAAADHGCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["9", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADHHIGBAAAAEKPONLLLOROOFHWVPEAAAAAWUUUUWWBAAAAAEVVVVRXXICABGKTVVVVDOTVRONQONVVVLAACEFGECDRVNNBAAAAAABJURHAAAFFHJJJKLHCAAAAHHHHEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["4", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEDBAAAAAAAADKQUMCAAAAAAAJQTUWLAAAAAADLMGMVRGAAAADKQMABMWMBAABGOPHBAGRVKAAHOUSNLLKQWVPKGGHHHIIHKSWPHHDAAAAAAAJTTJAAAAAAAAAADHGCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["5", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEEEEEEFFDAAACNRNNNNNONHAAAKVMAAAAAAAAAABMTJCDBAAAAAAAHTUOMNPPNGBAAADHGCBCGOVTIAAAAAAAAAAITWLAAAAAAAAAEPWPFAQNJHGILNPNIDAAHJLLLJIGCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["9", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEHHHDAAAACINPNLLLNPPJFFNWTKCAAAAKUVWUVWMBAAAACLUVWSUWPFBADIOTWVUDJPTSPOOPNRWQJAAACEFFDCKTRGAAAAAAAAENSMDAAFFGHIIJKJEBAAAHHHHFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["7", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAINOOOOOOONOOKDBEGGGGGFFIRSGAAAAAAAADMOJDAAAAAAAAFQPEAAAAAAAAAGRODAAAAAAAADLQKCAAAAABAAEQRGAAAAAAACCJQMDAAAAAAAAACHFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["4", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHOPDAAAAAAAAGOXWXAAAAAAGNKJFVVMAAAAGORHAADWWBAABLUMCAAANWVAAKQWPKKKLLVXVMKHHHHHHHHMWWHIGAAAAAAAAPWRAAAAAAAAAAAGHEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDGGHHLLNNRRIIMMPPKKXXXXTTAAAAAAGGXXWWEEAAAAAATTXXTTAAAAAABBXXXXGGAAAAAAMMXXWWAAAAAAAAXXYYLLAAAAAAHHXXYYBBAAAAAAGGIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["9", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACFHIHDAAAACINPOMLMNQQJFFNWTKDAAAALVVVUUVMBAAAACMWXXTVWQGCADIPVXXWEJOSUSPQQOSXRKAAACFGFDDKUSGAAAAAAAAFNRMEAAGGFHIJJKIEBAAAIIHHFCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["0", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDGIGDAAAAADJOOLLLLNQNFAHSWQEAAAADPXPIUXODAAAAAAMXVPXQFAAAAAABMXUWXLAAAAAAAFQXOYWLAAAAAACNVRHVXLAAAAADNVSHAJRSNIHJMPQMEAAACGJLMKHFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["4", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHMJDAAAAAAADJQVXNBAAAAAACRRQWWKAAAAADJOIDLWRFAAADJRPFAEPXMAAAFPSKDAAKWXLAAIPRPMMMNTYUOKGAAAAAAAHSXMAAAAAAAAAAIRQHAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["7", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIMOMMMNNNNNNMJDHLKKKKKKKQWPFAAAAAAAAAJVNAAAAAAAAADNSIAAAAAAAAAGTPCAAAAAAAAAGVNBAAAAAAAACLTKAAAAAAAAAFRTEAAAAAAAAAEPLDAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEIIMMQQGGKKLLMMYYYYUUAABBAABBZZYYIIAAAAAAMMYYXXAAAAAAAAWWYYPPAAAAAAFFXXXXEEAAAAAATTXXUUAAAAAADDYYXXIIAAAAAAKKSSSSAAAAAAAABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]], "titles": [["驚沙鳴鏢", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAAAAAAAAAACAACAAAAAAAAAAAAAAAAAAAAAAAAAAAADDAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAJDNGEOACBAAAABDAAAAHGAAAAAAAAAAAAAMLAAAAAAAAAFAAABDFFAAAAAAAAAEEAAAAAABGOLLGMJPHCAAAAAOPAAAJMAAAAAAAAAAAFIPIMBAAAAAAHTGAIPIPCAAAAAAAAAEFAAAAAAADNGMHHNMAAAAAAAEDABBJLEIDAAAAIHLSKQIGRBAAAAABQFKGHQKROGAAAAAAAAEFAAAAAAFIMCPFJMOHCAAAFJBAAKFJLAJVIAAAKJGSIQILNAAAAAAMQJFHLOJNPEAAAAAAAAEFAAAAAAEKIJLDGGHOLEAABRKDFTDLKCJFEAAAGPNLIQHJLLFAAAHJIMACKKIIHAAAAAAAAAEFAAAAAAAAFQKSMHCAAAAAAAAJDHAKJPPAAAAACHAAIPHHHILCACEFLQLBCIIIDCAAAAAAAAEFAAAAAAAAFPHQIEAAAAAAAAJKAAAAMSCAAAAAAAAAFLIIGEQJAAAGIQMFILNJKMCAAAAAAAEFAAAAAAAAERILIHLNAAAAAHUDAAAJRDAAAAAAAAJEHCJHJBTFAAAFJRGCDFXEFAAAAAAAAAEFAAAAAAAGBJCHHHIPAAAAAGUBAAJPCAAAAAAAAARFKDJCFJQAAAENNJBOFFYENKAAAAAAAAEFAAAAAACLAHBDAHREAAAAAACAENIAAAAAAAAAAADAAAAERRCAAAAAAAAEBORBBFAAAAAAAAEFAAAAAAAAAAAAAFHAAAAAAAABGBAAAAAAAAAAAAAAAAAAHCAAAAAAAAAAACCAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["驚沙鳴鏢", "CGAAAAAAAAEBJDCKAAAAAAAAAAAAAECAAAAAAAAAAAAAJKAAAAAAAABBAAAAAAAAAAAAAAAACHAAAAAABFRLPJLQIJDAAAABLHAAAKMAAAAAAAAAAAABOHDAAAAAAAHMABIJNMDAAAAAAAAACHAAAAAABGMFIDMGOAAAAAAAKNAAAJMAAAAAAABBFGHMKIRBAAAAAAQNKAGJNKEAAAAAAAAACHAAAAAABGOGQHFULAAAAABAAAAEDJLENMDAAALKLWKPHHQAAAAAAJNADKLQPMTAAAAAAAAACHAAAAAAGMMIQEICKRLEAAESHBCREKKAFNIAAAHLKNIPHKIDBAAAHNOMDIOOMKIAAAAAAAAACHAAAAAABDDOKJHKECCBAAAGEHIRBMKHRAAAAAFQIFIQIIJLFAADKFOOGAFIIGAAAAAAAAAACHAAAAAAAAFPEOIFAAAAAAAACKBCAGJUJAAAAABDAAIOIIIIPFABBHNLJAEIIIKFAAAAAAAACHAAAAAAAAFPDPKIHEAAAAABOHAAACRLAAAAAAAADBFHGECAQJAAAMNOFGIQOGFFAAAAAAAACHAAAAAAAEDOJJIHIRAAAAAIVBAAFPGAAAAAAAAAPFLCKDIHSCAAEKNJFMCKOFMCAAAAAAAACHAAAAAACNAMBHCHOIAAAAABJABKODAAAAAAAAAAKBBAADJSGAAAEHBADLCQMAJDAAAAAAAACHAAAAAABEAAAAAJOBAAAAAAACIHAAAAAAAAAAAAAAAAABPHAAAAAAAAAAAJDAAAAAAAAAAACHAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]], "heads": [["絕塵鳴鏢", "AAAACRJDEPPGSHAAAAADLNOORPLLFAAAAAAAACKNNPKAAAAAAAOQFBLIMFAAAAAAAAAAAAAAAAAAJMGOAIMDSEAAAAACOJJMJOIGAAAAADIINHQOJLLAAAAAAFPHKGNOPNLAAAAAAAAAAAAAAAAGRJPJCMGQOAAAAAAAOMKQNOOQCAAAABNDOJPNJPIAAAAADQMIDNNNMKNAAAAAAAAAAAAAAAAFKOMBGFCKKDAAAAAAPLJQNNOIAAAAAANIQEPNILHEAAAALLPLCKNMLKFAAAAAAAAAAAAAAAAAJMKJHJOKSMAAAAABQMJGILEMDAAAAAMMICPNJJKJBAAGJGPOGBHIJFAAAAAAAAAAAAAAAAAFTNJMKFNDOIAAAAAFPMPLIRLKGBAAAAFDAAPKEHKOKBACEKPMHAGHFDEBAAAAAAAAAAAAAAADJDFFMMQKQEAAAAAJMMOJHQEDNFAAAAAAAAMLJJHLUEAADJNOLIJNLKMFAAAAAAAAAAAAAAAHHMIMLLGFEBFBAABOFNNIOLMMMDAAAAAAGEIFFJDLRCAABKPNFFBNLEBAAAAAAAAAAAAAAABPFNFELHAAAANDAAHMACHLSLFAAAAAAAAENFQFKHFQIAABGLPKFLAMMJNBAAAAAAAAAAAAAABIBBAAGPMLLOUFABLDBBFJRGIKIBAAAAAFICEABFLOBAABIJDAGJEQMBMCAAAAAAAAAAAAAAAAAAAAAFLMMLGBAEEBJONOOMMMNDAAAAAAAAAAAKUFAAAAAAAAABESHABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDCAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAADBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["驚沙鳴鏢", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAAAAAAAAAAAAAABCCCCCBAAAAACCCCCBAAAAABCCCCCBAAAAAAAAAABCCCCDDDDCAAAAAAAAAAAAAAAAAAAAAABDDDDDBAAAAACDDDDCAAAAABDDDDDBAAAAAAAAAABDDDDCDDDCBBBBBBBBBBBBBBBBBBBBBBBDDDDDBBBBBBCDDDDCBBBBBCDDDDDBBBBBBBBBBBCDDDDFDDCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"]], "marks": [["[轉]勁", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAACIIJJIIIIIIFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAFHAAAAAAAAAAADBAAAAAEQQQQQQQQQPKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAABMHDJOEAACBADHHIGIIAAAAAFQQQPPPQQQPKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKIAAGNIGNQHABKJAFKIIDJJAAAAAEPPQQLIPPPOKBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKBAAHMLMPQLAAEKABIIJENMFAAAAEPPPPHEOPPOKBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAAJMONRRJAAEJADJKLJQKNAAAAEPPPLBGNOOOKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAAJNMINNIAAEKABKMKDLFMAAAAEOOMCAAABMNKBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCADIOHIMOLGAEKABFMDHJHKAAAAEOOGAAAACNNJBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAHJNEILNFDAEKAABNHMELHAAAAENOFAAAAGNNJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAABLBCGKDAAEKBIJIHJEODAAAADNOIDDDFLONJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAABIAADNBAAEKABAAGDJMABAAAENMNNMNNNNNJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCAAABAABFAAAEKAAAABACCABAABEMMNNMNMNNMIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALJAAAAAAAAAABLKAAAAAAAAAAAAAEMNNMLMMMNMHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["[轉]勁", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAJMMNMMMMMMKCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFDABHAAAAAAAAAAABCAAAAAAMQQQQQQQRQODAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDBABKMEENFAACCABGHHIELAAAAAALPQQQOPQPQODAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHNDADNNFJPJAAGLACJKKHDMAAAAAAMPQPOFOPPPODAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAFMMJLPOCAAKAAHJLGIPHBAAAALPPPKBLPPONDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAIPMKMPMAAAKAAIJKJOMOEAAAALPPNDDLNONNDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAHQOJJNJBAAJAAHMLELEMCAAAAKONEAAAAIONDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHACGPMHMONJCAJAAEMHDLCMAAAAAKOJAAAAAJOMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAEJOKGMMKEBAKAAALKKJFMAAAAAKNIAAAACLNMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAAKGAGJIAAAKAEKJGKFMJAAAAAKNJEEEEJNNMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAAIFAAMHAAAKABBAEFEQDAAAAAKNNNMMMMMNMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIHAAABBAAFCAAAKAAAABBBDAAAAAAJNMNMNMMMMLDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIODAAAAAAAAAAGMAAAAAAAAAAAAAAGJJJIIIIJIHCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]]},tick42=[["2", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAEJNPOKEAAAACTSLHNVUIAAACMEAAEQXNAAAAAAAAGRWLAAAAAAAAMWSHAAAAAAAEUQGAAAAAAELSJDAAAAABMRPJAAAAAACITKDAAAAADJPUNJIHGCAAJPRQQQQQOICABBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["天", "AAAAAAAAAAAAAAAAAAAAAAAAAACFHIJGAAAAAADJQJEBAAAAAAACPGAAAAAAAAACOFAABAAACEFJRKIJJDAADHHMSGDCBBAAAAAIQIBAAAAAAABNHJIAAAAAAAFOCDOEAAAAACMIAAKOEAAADKIAAACOTKDAHFAAAAACMPLFAAAAAAAAAAACAAAAAAAAAAAA"], ["1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAACGIKLNPEJNNNNSWXXVSEGIHFDMXXXOGAAAAABNZXWLAAAAAAFRYXVLAAAAAAKWYRLGAAAABCMXXMBBAAAAFKRWVKAAAAAAJTVTOHAAAAAALXXPFCAAAABCKRRIAAAAAAAAABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["5", "AAAAAAAAAAAAAAAAAAAAAAAAAAAGLMMMMMMMAAAMUOLLLLLJAADOOCAAAAAAAAHSMAAAAAAAAAKVPIJIHDAAAAHOMKLOSSJCAAAAAAAAKVVKAAAAAAAAKVTIAAAAAAAEQWMCMHCABEJPUOFAPPNMMMOLGCAAACEFDBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], ["2", "AAAAAAAAAAAAAAAAAAAAAAAAAAACGJJJJKIDAABJQPLJKPSMAAFONEBAAFQVAABEDAAAACOWAAAAAAAAAHSSAAAAAACEIQQHAAAACHNPOKDAAACHMMIFDAAAADLRMDAAAAAADKSPFAAAAAAAOTTOLLLMMKFAEFFEEFFFFECAAAAAAAAAAAAAAAAAAAAAAAAA"], ["天", "AAAAAAAAAAAAAAAAAAAAAAAAAAABDFGFAAAAAABFLIFDAAAAAAACMHAAAAAAAAAALHAAAAAAAABCNKDGJFAABEGHRJDDEDAAAAADOKBAAAAAAAAIKHIBAAAAAABLFBMGAAAAAAENCAKLBAAABDIGAADPPIBADFCAAAAFPQLFBAAAAAAABDFEAAAAAAAAAAAA"], ["5", "AAAAAAAAAAAAAAAAAAAAAAAAAAAEJKLLLLLKAAAJTUTSSSSQAACMUOGDDDDCAAGPRJBAAAAAAAJSRMFEDBAAAAIPOMLLOPJCAABBAAAAFQVKAAAAAAAADPUKAAAAAAAAKVQEECAAAAAEQXMBOPLIIJLNNICADGHGGFECBAAAAAAAAAAAAAAAAAAAAAAAAAAA"]];
+let scannedTime42='';
+glyphs[3].push(...add42.marks);titleSamples.push(...add42.heads);
+ui('manual42').innerHTML=hours42('transferTime');
+
   state=loadState();
   reconcileGear();
   syncPlans();
   if(!readFailed)persist();
   init();
   try{if(location.protocol!=='file:'&&sessionStorage.getItem('bbResume')){openAccount();login(true)}}catch{}
+  if(!ui('accountBox').open)popup42();
   if (readFailed) alert('本機資料無法讀取，已暫停寫入以保護原資料。請檢查瀏覽器設定或匯入有效備份。');
 </script>
 </body>

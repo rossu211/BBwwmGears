@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BB配裝器 V2.4.2｜燕雲十六聲</title>
+  <title>BB配裝器 V2.4.3｜燕雲十六聲</title>
   <style>
     :root {
       --bg-cream: #FFFBEB;
@@ -526,6 +526,29 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
 #role42{max-width:135px;width:auto}
 #roleTools{display:flex;gap:6px;align-items:center;margin-right:auto}
 @media(max-width:700px){#roleTools{width:100%}#role42{flex:1;max-width:none}#pop42{padding:14px}}
+[hidden]{display:none!important}
+#admin43{background:var(--bg-warm);color:var(--text-main);width:min(1120px,98vw);height:94dvh;max-height:96dvh;max-width:98vw;border:1px solid var(--border);border-radius:20px;padding:0}
+#admin43[open]{display:flex;flex-direction:column}
+#admin43::backdrop{background:#18110bcc}
+#admin43 .row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+#admin43 .row>*{max-width:100%}
+#admin43 .row .select{width:auto}
+#admin43 label{display:block;margin:9px 0}
+#admin43 .top43{padding:6px 20px;background:var(--card);border-bottom:1px solid var(--border-soft)}
+#area43{padding:14px 24px;overflow:auto;flex:1;overflow-wrap:anywhere}
+#area43 article,#banner43 article{padding:12px 16px;background:var(--card);border:1px solid var(--border-soft);margin:8px 0;border-radius:14px}
+#area43 article{flex:1;min-width:135px}
+#area43 h2,#area43 h3{margin:4px 0 12px}
+#nav43{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;flex:none}
+#nav43 button{flex:none}
+.grid43{display:grid;gap:4px 12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+#admin43 small,#tierHint43{color:var(--text-muted)}
+#banner43{margin:0 4%}
+#banner43 article{border-left:5px solid var(--primary);overflow-wrap:anywhere}
+#admin43 input[type=file]{display:block;max-width:100%;width:215px;font-size:.85rem}#admin43 textarea{margin:12px 0;resize:vertical}
+#admin43 .tag{margin:3px}
+#uid43{font-size:13px}
+@media(max-width:550px){#area43{padding:12px}#admin43 .top43{padding:4px 10px}.grid43{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -535,7 +558,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
     <div class="brand">
       <div class="brand-badge">BB</div>
       <div>
-        <div>BB配裝器 <small>V2.4.2</small></div>
+        <div>BB配裝器 <small>V2.4.3</small></div>
         <div class="brand-sub">燕雲十六聲｜配裝與轉律助手</div>
       </div>
     </div>
@@ -549,13 +572,17 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
     </nav>
   </div>
 </header><dialog id="pop42"></dialog><div id="accountBar"><div id="roleTools"><select class="select" id="role42" aria-label="切換角色" onchange="switch42(this.selectedIndex)"></select><button class="btn btn-sm" onclick="manage42()">管理角色</button></div>
-<button class="btn btn-sm" id="accountOpen" onclick="prepareLogin()"><img id="avatar" hidden width="23" height="23" alt=""><span id="identity">訪客 · Google 登入</span></button>
+<button class="btn btn-sm" hidden id="manage43" onclick="start43()">管理中心</button><button class="btn btn-sm" id="accountOpen"  onclick="prepareLogin()"><img id="avatar" hidden width="23" height="23" alt=""><span id="identity">訪客 · Google 登入</span></button>
 <span id="syncLabel" role="status">本機儲存</span>
 <select aria-label="外觀主題" id="appearance" onchange="changeTheme(this.value)"><option value="system">跟隨系統</option><option value="light">☀ 淺色</option><option value="dark">☾ 深色</option></select>
 </div>
+<div id="banner43"></div><div style="text-align:center"><small id="catalogStatus43"></small><button class="btn btn-primary" id="reload43" hidden onclick="location.reload()">遊戲資料已更新 · 儲存後重新載入</button></div>
+<dialog id="admin43" oncancel="event.preventDefault();leave43()">
+<div class="top43"><div class="row"><strong>BB 配裝器 ｜ 管理中心</strong><small id="flag43" style="margin-right:auto"></small><button class="btn btn-sm" onclick="store43(false)">儲存草稿</button><button class="btn btn-sm btn-primary" onclick="store43(true)">正式發布</button><button class="btn btn-sm" onclick="leave43()">返回</button></div></div>
+<nav id="nav43"></nav><section id="area43"></section></dialog>
 <dialog id="accountBox">
 <div class="row"><strong id="accountTitle">帳號與同步</strong><button class="btn btn-sm" id="closeAccount" onclick="ui('accountBox').close()">關閉</button></div>
-<p id="accountInfo"></p>
+<div id="uidBox43" hidden><label>Firebase UID<input readonly class="input" id="uid43"></label><button class="btn btn-sm" onclick="navigator.clipboard.writeText(ui('uid43').value).then(()=>alert('已複製 UID')).catch(()=>ui('uid43').select())">複製 UID</button></div><p id="accountInfo"></p>
 <div class="row" id="choices" hidden>
 <button class="btn btn-primary" onclick="chooseData('merge')">合併兩邊資料</button>
 <button class="btn" onclick="chooseData('upload')">本機取代雲端</button>
@@ -644,7 +671,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
           <button class="btn btn-sm" id="resetGear" onclick="cancelGear()">清空表單</button>
         </div>
         <input type="hidden" id="editItemId" />
-        <label for="gearName">裝備名稱（選填）</label>
+        <label>裝備等階</label><div class="row"><select style="max-width:145px" class="select" id="tier43" onchange="setTier43(tier43(),false);refreshGrowth()"></select><small id="tierHint43"></small><button type="button" class="btn btn-sm" id="confirm43" onclick="setTier43(tier43(),false);refreshGrowth()">確認等階</button></div><label for="gearName">裝備名稱（選填）</label>
         <input id="gearName" class="input" maxlength="40" placeholder="可從截圖帶入或自行填寫" style="margin-bottom:10px">
         <div class="growth-panel">
           <label><input type="checkbox" id="cheng" onchange="chooseCheng()"> 承音裝備</label>
@@ -736,7 +763,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
         <span class="muted" id="libraryCount">0 件裝備</span>
       </div>
       <div class="row" style="margin-bottom:14px;">
-        <select class="select" id="filterSlot" onchange="renderLibrary()" style="max-width:190px;"></select>
+        <details style="width:100%"><summary>批次確認等階</summary><div class="row"><button class="btn btn-sm" onclick="document.querySelectorAll('.sel43').forEach(x=>x.checked=true)">全選篩選結果</button><select id="target43" class="select" style="max-width:120px"></select><button class="btn btn-sm btn-primary" onclick="batch43()">套用到勾選裝備</button></div></details><select class="select" style="max-width:155px" id="filterTier43" onchange="renderLibrary()"></select><select class="select" id="filterSlot" onchange="renderLibrary()" style="max-width:190px;"></select>
         <input class="input" id="filterKeyword" placeholder="搜尋部位、武器或詞條..." oninput="renderLibrary()" />
       </div>
       <div id="libraryList"></div>
@@ -753,7 +780,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
       <div id="reminderList"></div>
     </div>
   </section>
-<section class="view" id="view-rec"><div class="card"><div class="card-title">流派推薦 <span class="tag">12 流派 · 36 套</span></div><div class="row" id="recFilters"></div><div id="recList"></div></div></section>
+<section class="view" id="view-rec"><div class="card"><div class="card-title">流派推薦 <span class="tag" id="recTotal43">12 流派 · 36 套</span></div><div class="row" id="recFilters"></div><div id="recList"></div></div></section>
 <section class="view" id="view-plans">
     <div class="card"><div class="card-title">我的方案 <span id="planTotal" class="tag"></span></div>
     <div class="row"><select class="select" style="max-width:240px" aria-label="篩選流派" id="planFilter" onchange="renderPlans()"></select>
@@ -950,6 +977,8 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
         });
       }
       const item = normalizeItem(it);
+      const known=Number.isInteger(it.level)&&it.level>0&&it.level<=9999;
+      item.level=known?it.level:100;item.guessed=!known||!!it.guessed;
       item.gearName=typeof it.gearName==='string'?it.gearName.slice(0,40):'';
       item.cheng=it.cheng===true;
       if(item.cheng)Object.assign(item,{needTransfer:false,transferDone:false,transferTime:'',transferNote:''});
@@ -1007,7 +1036,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
-    fillSelect('elementSelect', ELEMENT_TYPES, state.element);
+    fillSelect('elementSelect', ELEMENT_TYPES.filter(e=>e===state.element||STYLES_BY_ELEMENT[e].some(x=>x.enabled)), state.element);
     populateStyleSelect();
     fillSelect('itemWeaponType', WEAPON_TYPES, getStyleConfig(state.element, state.style).main);
     fillSelect('itemSlot', SLOTS, '武器');
@@ -1022,8 +1051,9 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
       if (!items) return;
       for (const it of items) {
         if (it.type.startsWith('image/')) {
+          if(document.querySelector('dialog[open]'))return;
+          if(!ui('view-add').classList.contains('active'))switchView('add');
           loadImageFile(it.getAsFile());
-          switchView('add');
           break;
         }
       }
@@ -1039,7 +1069,7 @@ html.dark{color-scheme:dark;--bg-cream:#18191c;--bg-warm:#1e2024;--bg-soft:#4738
   }
 
   function populateStyleSelect() {
-    const styles = STYLES_BY_ELEMENT[state.element] || STYLES_BY_ELEMENT['牽絲'];
+    const styles = STYLES_BY_ELEMENT[state.element].filter(t=>t.enabled||t.name===state.style);
     const cur = getStyleConfig(state.element, state.style);
     state.style = cur.name;
     document.getElementById('styleSelect').innerHTML = styles
@@ -1084,23 +1114,24 @@ const recLabels={全武學增傷:'全武學增效',傘武學增傷:'傘武學增
 function useRec(i,create){
  const r=recommendations[i];
  if(create)return planDialog('new',null,{...r,recommendation:r.goals});
+ if(state.style===r.style&&Object.keys(r.goals).some(k=>!allowedGoal(k,state)))return alert('此方案沿用原有武器，請由推薦配置建立新方案。');
  if(state.style===r.style&&confirm('以「'+r.type+' '+r.name+'」取代「'+activePlan().name+'」的目標草稿？裝備與鎖定會保留。')&&planChange(()=>state.goals=copy(r.goals)))switchView('overview');
 }
 function recTable(style,type){
  const list=recommendations.filter(r=>r.style===style&&r.type===type);
  const keys=[...new Set(list.flatMap(r=>Object.keys(r.goals)))].sort((a,b)=>Number(a.includes('增'))-Number(b.includes('增')));
  const cols=fn=>list.map(r=>'<td>'+fn(r,recommendations.indexOf(r))+'</td>').join('');
- return '<table><thead><tr><th>目標詞條</th>'+cols(r=>r.name||type)+'</tr></thead><tbody>'+keys.map(k=>'<tr class="'+(list.some(r=>r.goals[k]!==list[0].goals[k])?'diff':'')+'"><th>'+(recLabels[k]||k)+'</th>'+cols(r=>r.goals[k]||'—')+'</tr>').join('')+'<tr><th>合計</th>'+cols(r=>Object.values(r.goals).reduce((a,b)=>a+b,0))+'</tr></tbody><tfoot><tr><th></th>'+cols((r,i)=>(style===state.style?'<button class="btn btn-sm btn-primary" onclick="useRec('+i+',false)">套用目標</button>':'')+'<button class="btn btn-sm" onclick="useRec('+i+',true)">新建方案</button>')+'</tr></tfoot></table>';
+ return '<table><thead><tr><th>目標詞條</th>'+cols(r=>esc42(r.name||type))+'</tr></thead><tbody>'+keys.map(k=>'<tr class="'+(list.some(r=>r.goals[k]!==list[0].goals[k])?'diff':'')+'"><th>'+(recLabels[k]||k)+'</th>'+cols(r=>r.goals[k]||'—')+'</tr>').join('')+'<tr><th>合計</th>'+cols(r=>Object.values(r.goals).reduce((a,b)=>a+b,0))+'</tr></tbody><tfoot><tr><th></th>'+cols((r,i)=>(style===state.style?'<button class="btn btn-sm btn-primary" onclick="useRec('+i+',false)">套用目標</button>':'')+'<button class="btn btn-sm" onclick="useRec('+i+',true)">新建方案</button>')+'</tr></tfoot></table>';
 }
 function renderRec(filter='全部',focus=''){
  ui('recFilters').innerHTML=['全部',...Object.keys(STYLES_BY_ELEMENT)].map(e=>`<button class="btn btn-sm ${filter===e?'btn-primary':''}" onclick="renderRec('${e}')">${e}</button>`).join('');
  ui('recList').innerHTML=Object.values(STYLES_BY_ELEMENT).flat().map(({name:s})=>{
- if(filter!=='全部'&&!s.startsWith(filter))return '';
- const items=recommendations.filter(r=>r.style===s), types=[...new Set(items.map(r=>r.type))];
+ const cfg=live43.styles.find(t=>t.name===s);if(!cfg?.enabled||filter!=='全部'&&!s.startsWith(filter))return '';
+ const items=recommendations.filter(r=>r.style===s), types=[...new Set(items.map(r=>r.type))].sort((a,b)=>Number(b===cfg.prefer)-Number(a===cfg.prefer));if(!items.length)return '';
  return `<details ${focus===s?'open':''}><summary>${s} <small>${items.length} 套 ${s===state.style?' · 目前流派':''}</small></summary>
  <div class="row">${types.map((t,i)=>`<button class="btn btn-sm ${i?'':'btn-primary'}" onclick="this.parentNode.querySelector('.btn-primary').classList.remove('btn-primary');this.classList.add('btn-primary');this.parentNode.nextElementSibling.innerHTML=recTable('${s}','${t}')">${t}${!i&&types.length>1?' ★ 推薦':''}</button>`).join('')}</div><div>${recTable(s,types[0])}</div></details>`;
  }).join('');
- if(focus)ui('recList').querySelector('[open]').scrollIntoView({block:'center'});
+ if(focus)ui('recList').querySelector('[open]')?.scrollIntoView({block:'center'});
 }
 
 const presets={};
@@ -1114,7 +1145,7 @@ const presets={};
   let writeFailed=false;
   function createPlan(element,style,name,content){
     const now=clock();
-    return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2),element,style,name,created:now,updated:now,saved:copy(content),draft:null};
+    return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2),element,style,pair:pair43({element,style},true),name,created:now,updated:now,saved:copy(content),draft:null};
   }
   function activate(s,p){
     if(s===state)ref42="";
@@ -1123,8 +1154,13 @@ const presets={};
     s.lastPlan[p.element]=p.id;
     Object.assign(s,{element:p.element,style:p.style},copy(p.draft||p.saved));
   }
+  function pair43(p,fresh=false){
+    if(p===state&&state?.plans)p=activePlan();
+    const x=p.pair&&WEAPON_TYPES.includes(p.pair.main)&&WEAPON_TYPES.includes(p.pair.sub)?p.pair:(!fresh&&base43.styles.find(t=>t.name===p.style))||getStyleConfig(p.element,p.style);
+    return {main:x.main,sub:x.sub}
+  }
   function cleanSet(v,p,index){
-    const style=getStyleConfig(p.element,p.style),seen=new Set();
+    const style=pair43(p),seen=new Set();
     for(const {key,base} of DISPLAY_SLOTS){
       const id=v.equipped[key], item=index.get(id);
       if(!item||seen.has(id)||item.slot!==base||(key==='主武器'&&item.weaponType!==style.main)||(key==='副武器'&&item.weaponType!==style.sub)){
@@ -1151,7 +1187,7 @@ const presets={};
   // 相容舊版。超出上限的目標原樣留存為參考，不擅自刪減特定詞條。
   // 武器專屬目標依方案的主副武器決定，全武學增傷不受限。
   function styleWeapons(plan){
-    const {main,sub}=getStyleConfig(plan.element,plan.style);
+    const {main,sub}=pair43(plan);
     return [...new Set([main,sub])];
   }
   function allowedGoal(k,plan){
@@ -1190,7 +1226,7 @@ const presets={};
         }
         cleanSet(set,p,index);return set;
       }
-      const record={id:p.id,element:p.element,style:p.style,name:p.name.trim(),saved:validated(p.saved),draft:p.draft?validated(p.draft):null};
+      const record={id:p.id,pair:pair43(p),element:p.element,style:p.style,name:p.name.trim(),saved:validated(p.saved),draft:p.draft?validated(p.draft):null};
       const archive=Array.isArray(p.inactiveWeaponGoals)?p.inactiveWeaponGoals.filter(a=>a&&typeof a.key==='string'&&Number.isSafeInteger(a.count)):[];
       filterOldGoals(record.saved.goals,p,archive,'saved');
       if(record.draft)filterOldGoals(record.draft.goals,p,archive,'draft');
@@ -1229,7 +1265,7 @@ const presets={};
   }
   function onElementChange(){
     const e=ui('elementSelect').value;
-    changeStyle(e,planBy(state.lastPlan[e])?.style||STYLES_BY_ELEMENT[e][0].name);
+    const list=STYLES_BY_ELEMENT[e].filter(t=>t.enabled);if(list.length)changeStyle(e,(list.find(t=>t.name===planBy(state.lastPlan[e])?.style)||list[0]).name);
   }
   function onStyleChange(){changeStyle(state.element,ui('styleSelect').value)}
   function savePlan(id=state.activeId){
@@ -1262,6 +1298,7 @@ const presets={};
   }
   function planDialog(mode,id=state.activeId,target=null){
     const p=target||planBy(id),dlg=ui('planDialog');
+    if(mode==='new'&&!live43.styles.find(s=>s.name===p.style)?.enabled)return alert('此流派已停用，既有方案仍可使用。');
     ui('planTitle').textContent=p.style+' · '+({new:'新增方案',copy:'另存新方案',rename:'重新命名'})[mode];
     ui('planName').value=mode==='rename'?p.name:mode==='copy'?p.name+' 副本':'';
     ui('sourceBlock').hidden=mode!=='new'||!p.id;
@@ -1278,7 +1315,7 @@ const presets={};
         if(mode==='rename'){p.name=name;p.updated=clock();return}
         const from=mode==='copy'?'copy':ui('planSource').value;
         const content=p.recommendation?{...blankPlan(p.style),goals:copy(p.recommendation)}:from==='empty'?blankPlan(p.style):from==='saved'?p.saved:p.draft||p.saved;
-        const added=createPlan(p.element,p.style,name,content);
+        const added=createPlan(p.element,p.style,name,content);if(from!=='empty'&&p.pair)added.pair=copy(p.pair);
         state.plans.push(added);activate(state,added);
       });
       if(ok){dlg.close();if(mode!=='rename')switchView('overview')}
@@ -1306,7 +1343,7 @@ const presets={};
     const f=ui('planFilter'),container=ui('planList');
     if(!f.options.length){
       f.add(new Option('全部流派',''));
-      for(const t of Object.values(STYLES_BY_ELEMENT).flat())f.add(new Option(t.name,t.name));
+      for(const t of Object.values(STYLES_BY_ELEMENT).flat().filter(t=>t.enabled||state.plans.some(p=>p.style===t.name)))f.add(new Option(t.name,t.name));
     }
     ui('addFromPlans').textContent='＋ 新增 '+(f.value||state.style)+' 方案';
     const matches=state.plans.filter(t=>!f.value||t.style===f.value);
@@ -1329,7 +1366,14 @@ const presets={};
         <button class="btn btn-danger btn-sm" onclick="removePlan('${t.id}')">刪除</button></div></article>`
     }).join('')||'<p class="muted">此流派尚無方案，可從上方建立。</p>';
   }
-  function switchView(view) {
+  function switchView(view, intent='navigate') {
+    // 導覽的新增入口不能繼承既有裝備的寫入目標。已在新增中的草稿則保留。
+    if(view==='add'&&intent!=='existing'&&(updating||ui('editItemId').value)){
+      resetForm();
+      ui('itemSlot').value='武器';
+      ui('itemWeaponType').value=getStyleConfig(state.element,state.style).main;
+      onSlotOrWeaponChange();
+    }
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + view).classList.add('active');
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
@@ -1397,7 +1441,7 @@ const presets={};
         <div class="affix-row ${isPrimary ? 'no-elem' : ''}">
           <select class="select affix-name" onchange="onAffixNameChange(this, ${isPrimary})">
             ${chosenName?'':'<option value="" selected>請確認詞條</option>'}
-            ${pool.map(a => `<option value="${a}" ${a === chosenName ? 'selected' : ''}>${a}</option>`).join('')}
+            ${pool.map(a => `<option value="${a}" ${a === chosenName ? 'selected' : ''}>${a==='傘武學增傷'?'傘武學增效':a}</option>`).join('')}
           </select>
           ${!isPrimary ? `
             <select class="select affix-element" style="display:${showElem ? 'block' : 'none'};" onchange="validateSecondaryDuplicates()">
@@ -1802,11 +1846,11 @@ function chooseCheng(){
  refreshGrowth()
 }
 function progress(it){
- return it.cheng?'承音 '+it.affixes.filter(a=>a.name&&a.count===limitOf(a.name,true)).length+'/5 條已滿':'';
+ return it.cheng?'承音 '+it.affixes.filter(a=>a.name&&a.count===limitOf(a.name,true,it.level)).length+'/5 條已滿':'';
 }
-function gap(a,c){
+function gap(a,c,l=tier43()){
  if(!c||!a.name||a.count==null)return '';
- const diff=Math.round((limitOf(a.name,true)-a.count)*10)/10;
+ const diff=Math.round((limitOf(a.name,true,l)-a.count)*10)/10;
  return diff>0?' · 尚差 '+diff+(usesPercent(a.name)?' 個百分點':''):''
 }
 function readBars(f){
@@ -1847,6 +1891,17 @@ function localRead(img){
     if(/^全武學增[傷效]$/.test(label)&&distance<.05){name=label;err=distance}
   }
   if(raw[1]<.001&&raw[0]==='[轉]勁'){name=raw[0];err=0}
+  // 整列含推薦圖示，字形清楚時依文字與裝備種類交叉檢查。
+  const [word,loss]=classify(row.name,glyphs[1]);
+  if(slot.startsWith('武器')&&row.pct&&/武學增/.test(name+word)){
+    const weapon=slot.slice(2);
+    if(word.startsWith(weapon+'武學增')&&loss<.13){name=word;err=loss}
+    else if(!name.startsWith(weapon+'武學增'))err=1
+  }
+  if(/^[大小]無相$/.test(name)&&/^[大小]無相$/.test(word)&&word!==name&&loss<.12){
+    const other=classify(row.name,glyphs[1].filter(t=>t[0]===name))[1];
+    if(other-loss>.012){name=word;err=loss}else if(raw[1]>.025)err=1
+  }
   const rate=readRate(row.probes);
   if(rate && (['精準','會意','會心'].includes(name) || (err>.23 && row.right<150 && row.pct))){name=rate;err=0}
   else if(['精準','會意','會心'].includes(name) && !rate)err=1;
@@ -1882,7 +1937,7 @@ function localRead(img){
           rawText.value=result;
           status.textContent='本機比對 ｜ '+parseGameScreenshotOCR(result).summary;
           if(!pendingImage){
-            const guesses=tune?[classify(panel.title,add42.titles)]:bars?[classify(bars.title,barModel.titles)]:getTitleSamples(img).map(t=>classify(t,titleSamples));
+            detect43(img,bars||panel);const guesses=tune?[classify(panel.title,add42.titles)]:bars?[classify(bars.title,barModel.titles)]:getTitleSamples(img).map(t=>classify(t,titleSamples));
             const found=guesses.find(g=>g[1]<.065);
             if(found && (!editing()||!ui('gearName').value))ui('gearName').value=found[0];
             else if(!found&&!editing())ui('gearName').value='';
@@ -2008,28 +2063,29 @@ function localRead(img){
   // 數值只供檢查與顯示，推薦仍依詞條數量。
   const ui=id=>document.getElementById(id);
   const maxima={'大外':90.6,'小外':90.6,'大屬攻':51.4,'小屬攻':51.4,'大無相':51.4,'小無相':51.4,'會心':10.4,'精準':9.4,'會意':5.2,'勁':57.4,'勢':57.4,'敏':57.4,'全武學增傷':3.6,'全武學增效':3.6,'全奇術增傷':11.4,'首領增傷':3.8,'玩家增傷':3.8};
-  const maxOf=n=>maxima[n]??(/武學增[傷效]$/.test(n)?7.4:0);
-  const limitOf=(n,c)=>Math.round(maxOf(n)*(c?94:100)/10)/10;
-  function quality(a,c){
-    if(!a.name||a.count==null||!maxOf(a.name))return '待確認';
-    const cap=limitOf(a.name,c);
+  const maxOf=(n,l=tier43())=>value43(n,l);
+  const limitOf=(n,c,l=tier43())=>Math.round(maxOf(n,l)*(c?94:100)/10)/10;
+  function quality(a,c,l=tier43()){
+    const top=maxOf(a.name,l);if(!top||a.count==null)return '待確認';
+    const cap=limitOf(a.name,c,l);
     if(a.count>cap)return '超過上限';
-    if(a.count===cap)return c?'94%｜承音已滿':'100%｜已滿';
-    return Math.min(c?93.9:99.9,Math.round(a.count/maxOf(a.name)*1000)/10)+'%';
+    if(a.count===cap)return c?'94%｜已滿':'滿值 100%';
+    const pct=(100*a.count/top).toFixed(1)+'%';
+    return c?pct:'滿值的 '+pct;
   }
-  const summaryOf=a=>!a.name?'待確認':(a.transferred?'[轉] ':'')+formatAffixLabel(a)+' '+(a.count==null?'待確認':a.count+(usesPercent(a.name)?'%':''));
+  const summaryOf=a=>!a.name?'待確認':(a.transferred?'[轉] ':'')+formatAffixLabel(a).replace("傘武學增傷","傘武學增效")+' '+(a.count==null?'待確認':a.count+(usesPercent(a.name)?'%':''));
   const editing=()=>state.items.find(t=>t.id===ui('editItemId').value);
   let updating=false, pendingImage=false;
   function refreshGrowth(){
     lockCheng();
     const old=editing(),c=ui('cheng').checked;
     const rows=readAffixSlotsFromDOM();
-    ui('chengTotal').textContent=c?progress({cheng:c,affixes:rows}):'';
+    ui('chengTotal').textContent=c?progress({cheng:c,affixes:rows,level:tier43()}):'';
     document.querySelectorAll('#affixSlotsContainer .affix-slot-box').forEach((box,i)=>{
       let line=box.querySelector('.growth');
       if(!line){line=document.createElement('div');line.className='growth';box.append(line)}
       const a=rows[i],cap=limitOf(a.name,c);
-      line.textContent=cap?'上限 '+cap+(a.percent?'%':'')+'　滿值率 '+quality(a,c)+gap(a,c):'請核對詞條';
+      line.textContent=cap?'上限 '+cap+(a.percent?'%':'')+'　'+quality(a,c)+gap(a,c):'請核對詞條';
       line.classList.toggle('excess',a.count>cap);
     });
     ui('changes').hidden=!old;
@@ -2083,7 +2139,7 @@ function localRead(img){
     if(old.cheng){
       if(!old.affixes.every((a,i)=>sameLine(a,prev.affixes[i]))){alert('復原會改變承音詞條，無法套用。');return}
       Object.assign(prev,{cheng:true,needTransfer:false,transferDone:false,transferTime:'',transferNote:''});
-      prev.affixes.forEach(a=>a.count=Math.min(a.count,limitOf(a.name,true)));
+      prev.affixes.forEach(a=>a.count=Math.min(a.count,limitOf(a.name,true,old.level)));
     }
     state.items[idx]=prev;
     if(!persist()){state.items[idx]=old;alert('復原未儲存，已保留目前版本。');return}
@@ -2118,6 +2174,7 @@ function localRead(img){
       alert('請填入所有詞條數值，數值不可為負數。'); return;
     }
     if (!validateSecondaryDuplicates()) { alert('第 2～5 條詞條不能重複，請先調整！'); return; }
+    if(editing()&&!editing().guessed&&!guess43&&editing().level!==tier43()&&!confirm('裝備等階不同，確認修改原裝備等階？'))return;
     const id = document.getElementById('editItemId').value || ('itm_' + Date.now());
     const slot = document.getElementById('itemSlot').value;
     const weaponType = slot === '武器' ? document.getElementById('itemWeaponType').value : '';
@@ -2131,7 +2188,7 @@ function localRead(img){
     if (needTransfer && !Number.isFinite(Date.parse(transferTime))) { alert('請設定轉律提醒日期與時間（台灣）。'); return; }
     const newItem = { id, slot, weaponType, affixes, needTransfer, transferTime, transferNote, transferDone: false };
     const idx = state.items.findIndex(x => x.id === id);
-    newItem.gearName=ui('gearName').value.trim();
+    newItem.level=tier43();newItem.guessed=guess43;newItem.gearName=ui('gearName').value.trim();
     newItem.cheng=ui('cheng').checked;
     const excess=affixes.flatMap((a,i)=>a.count>limitOf(a.name,newItem.cheng)?[i+1]:[]);
     if(excess.length){alert('第 '+excess.join('、')+' 條超過上限，請核對數值與承音設定。');return}
@@ -2184,6 +2241,9 @@ function localRead(img){
   }
 
   function resetForm() {
+    setTier43();scan42=null;
+    ui('transferTimed').value=ui('transferTimeh').value='0';
+    ui('currentReminder').textContent='';
     changeMode(false);ui('cheng').checked=false;ui('gearName').value='';
     clearImage();
     document.getElementById('editItemId').value = '';
@@ -2200,13 +2260,15 @@ function localRead(img){
     const it = state.items.find(x => x.id === id);
     if (!it) return;
     clearImage();
-    switchView('add');
+    switchView('add','existing');
+    ui('saveGear').textContent='儲存原裝備變更';
+    ui('resetGear').textContent='取消編輯';
     document.getElementById('editItemId').value = it.id;
-    document.getElementById('formTitle').textContent = '編輯裝備';
+    ui('formTitle').textContent='編輯 · '+name42(it);
     document.getElementById('itemSlot').value = it.slot;
     document.getElementById('weaponTypeField').style.display = it.slot === '武器' ? 'block' : 'none';
     if (it.slot === '武器' && it.weaponType) document.getElementById('itemWeaponType').value = it.weaponType;
-    ui('gearName').value=it.gearName||'';ui('cheng').checked=!!it.cheng;
+    setTier43(it.level,it.guessed);ui('gearName').value=it.gearName||'';ui('cheng').checked=!!it.cheng;
     renderAffixSlotsEditor(it.affixes);
     if(it.reviewTransfer)document.getElementById('ruleNotice').textContent='舊資料的轉律標記不符規則，請核對後重新標記。';
     document.getElementById('needTransfer').checked = !!it.needTransfer;
@@ -2229,7 +2291,7 @@ function localRead(img){
   function getAllGoalKeys() {
     const weaponKeys = styleWeapons(state).map(w => getWeaponDmgName(w));
     const itemKeys = state.items.flatMap(it => it.affixes.map(a => schemeKey(getGoalKey(a),state.element)));
-    return Array.from(new Set([...DEFAULT_GOAL_KEYS,"小外",...ELEMENT_TYPES.map(e=>"小"+e), ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys])).filter(k=>allowedGoal(k,state));
+    return Array.from(new Set([...DEFAULT_GOAL_KEYS,...ELEMENT_TYPES.map(e=>"大"+e),"小外",...ELEMENT_TYPES.map(e=>"小"+e), ...weaponKeys, ...Object.keys(state.goals || {}), ...itemKeys])).filter(k=>allowedGoal(k,state));
   }
 
   function updateGoal(key, val) { key=schemeKey(key,state.element); if(!allowedGoal(key,state))return; if (!Number.isSafeInteger(Number(val)) || Number(val)<0) { alert('目標請填入非負整數。'); renderOverview(); return; }
@@ -2249,7 +2311,7 @@ function localRead(img){
   }
 
   function getCandidatesForSlot(ds) {
-    const styleCfg = getStyleConfig(state.element, state.style);
+    const styleCfg = pair43(state);
     return state.items.filter(it => {
       if (it.slot !== ds.base) return false;
       if (ds.key === '主武器') return it.weaponType === styleCfg.main;
@@ -2339,7 +2401,7 @@ function localRead(img){
       </div>
     `).join('');
 
-    const styleCfg = getStyleConfig(state.element, state.style);
+    const styleCfg = pair43(state);
     // 僅調整畫面分組，保留原有推薦計算順序。
     const groups = [
       ['武器與飾品', ['主武器','副武器','環','佩']],
@@ -2355,16 +2417,16 @@ function localRead(img){
       return `
         <div class="slot-card ${locked ? 'locked' : ''}">
           <div class="slot-head">
-            <span>${ds.label}${suffix}${curItem?.cheng?' · '+progress(curItem):''}</span>
+            <span>${ds.label}${suffix}${curItem?' · '+label43(curItem):''}${curItem?.cheng?' · '+progress(curItem):''}</span>
             <button class="btn btn-sm" ${curItem ? '' : 'disabled'} onclick="toggleLock('${ds.key}')">${locked ? '已鎖定' : '鎖定'}</button>
           </div>
           <select class="select" ${locked ? 'disabled' : ''} onchange="manualEquip('${ds.key}', this.value)" style="padding:7px 9px;font-size:0.86rem;">
             <option value="">-- 未選擇 --</option>
-            ${cands.map(c => `<option value="${c.id}" ${c.id !== curId && Object.values(state.equipped).includes(c.id) ? 'disabled' : ''} ${c.id === curId ? 'selected' : ''}>${getItemTitle(c)}</option>`).join('')}
+            ${cands.map(c => `<option value="${c.id}" ${c.id !== curId && Object.values(state.equipped).includes(c.id) ? 'disabled' : ''} ${c.id === curId ? 'selected' : ''}>${getItemTitle(c)} · ${label43(c)}</option>`).join('')}
           </select>
           <div class="slot-tags">
             ${curItem
-              ? curItem.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : '')}">${a.transferred ? '[轉] ' : ''}${schemeLabel(a)} ${a.count}${a.percent?'%':''} · 滿值率 ${quality(a,curItem.cheng)}</span>`).join('')
+              ? curItem.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : '')}">${a.transferred ? '[轉] ' : ''}${schemeLabel(a)} ${a.count}${a.percent?'%':''} · ${quality(a,curItem.cheng,curItem.level)}</span>`).join('')
               : `<span class="muted">${cands.length === 0 ? '裝備庫尚無此部位/武器裝備' : '請點選或一鍵推薦配裝'}</span>`}
           </div>
           ${curItem && curItem.needTransfer && !curItem.transferDone
@@ -2383,6 +2445,7 @@ function localRead(img){
     const slotFilter = document.getElementById('filterSlot').value;
     const kw = (document.getElementById('filterKeyword').value || '').trim().toLowerCase();
     const list = state.items.filter(it => {
+      const tf=ui('filterTier43').value;if(tf==='?'?!it.guessed:tf&&it.level!==+tf)return false;
       if (slotFilter && it.slot !== slotFilter) return false;
       if (kw) {
         const str = [getItemTitle(it), it.gearName||"", it.slot, it.weaponType, ...it.affixes.map(a => formatAffixLabel(a))].join(' ').toLowerCase();
@@ -2402,13 +2465,13 @@ function localRead(img){
       <div class="item-card">
         <div class="item-info">
           <div style="font-weight:800;margin-bottom:6px;">
-            <span class="tag">${it.slot}${it.weaponType ? '・' + it.weaponType : ''}</span>
+            <input type="checkbox" class="sel43" aria-label="選取裝備" value="${it.id}"> <span class="tag">${label43(it)}</span> <span class="tag">${it.slot}${it.weaponType ? '・' + it.weaponType : ''}</span>
             ${plainText(it.gearName||"")} #${String(it.id).slice(-4)}
           </div>
           <div class="item-tags">
             ${it.cheng?'<span class="tag">'+progress(it)+'</span>':''}
             ${it.reviewTransfer?'<span class="tag warn">請核對轉律標記</span>':''}
-            ${it.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : 'ok')}">${a.transferred ? '[轉] ' : ''}${formatAffixLabel(a)} ${a.count}${a.percent?'%':''} · 滿值率 ${quality(a,it.cheng)}${gap(a,it.cheng)}</span>`).join('')}
+            ${it.affixes.map((a, idx) => `<span class="tag ${idx === 0 ? 'main-tag' : (a.transferred ? 'transfer-tag' : 'ok')}">${a.transferred ? '[轉] ' : ''}${formatAffixLabel(a).replace("傘武學增傷","傘武學增效")} ${a.count}${a.percent?'%':''} · ${quality(a,it.cheng,it.level)}${gap(a,it.cheng,it.level)}</span>`).join('')}
           </div>
           ${it.needTransfer
             ? `<div class="muted">${it.transferDone ? '✅ 已完成轉律' : `⏰ 轉律提醒：${formatTime(it.transferTime)} ${it.transferNote ? '（' + plainText(it.transferNote) + '）' : ''}`}</div>`
@@ -2458,7 +2521,7 @@ function localRead(img){
         catch { state = previous; readFailed = failed; alert('無法寫入本機，已取消匯入並保留原資料。'); return; }
         writeFailed=false;notifiedIds.clear();
         resetForm();
-        fillSelect('elementSelect', ELEMENT_TYPES, state.element);
+        fillSelect('elementSelect', ELEMENT_TYPES.filter(e=>e===state.element||STYLES_BY_ELEMENT[e].some(x=>x.enabled)), state.element);
         populateStyleSelect();
         renderAll();
         alert('備份匯入成功！');
@@ -2517,7 +2580,7 @@ function schedule24(delay=800){
  status24(navigator.onLine?'同步中':'離線 · 等待同步');
  if(navigator.onLine)timer=setTimeout(push24,delay);
 }
-function openAccount(){
+function openAccount(){uid43();
  const u=account;
  ui('identity').textContent=u?(u.displayName||u.email||'Google 帳號'):'訪客 · Google 登入';
  ui('avatar').hidden=!u?.photoURL;
@@ -2537,7 +2600,8 @@ function openAccount(){
  if(!ui('accountBox').open)ui('accountBox').showModal();
 }
 ui('accountBox').oncancel=e=>{if(account&&(!joined||choosing))e.preventDefault()};
-async function connect24(){
+let connection43;function connect24(){return connection43??=bootCloud43().catch(e=>{connection43=null;throw e})}
+async function bootCloud43(){
  if(cloud)return cloud;
  const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
  const [config,a,b,c]=await Promise.all([fetch('/__/firebase/init.json').then(r=>r.json()),import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
@@ -2570,7 +2634,7 @@ async function login(resume=false){
 function enter24(s,t){
  epoch++;ui('pop42').close();ref42='';filter42='';state=s;joined=true;choosing=false;readFailed=false;problem='';
  setTheme(t);notifiedIds.clear();resetForm();showActive();renderAll();switchView('overview');
- openAccount();ui('accountBox').close();popup42();
+ openAccount();ui('accountBox').close();popup42();auth43();
 }
 function mergeOne(a,b){
  a=readPlans(copy(a));const out=copy(b),ids=new Map();
@@ -2750,7 +2814,7 @@ function pool42(it,i){
  return getSecondaryPool(it.slot,it.weaponType).filter(n=>!bad42(n)).flatMap(n=>n==='大屬攻'?ELEMENT_TYPES.map(e=>'大'+e):[n]).filter(n=>!used.includes(n))
 }
 function suggest42(it,p,r=state){
- const v=p.draft||p.saved,el=p.element,style=getStyleConfig(el,p.style);
+ const v=p.draft||p.saved,el=p.element,style=pair43(p);
  const slots=DISPLAY_SLOTS.filter(d=>d.base===it.slot&&(it.slot!=='武器'||it.weaponType===(d.key==='主武器'?style.main:style.sub)));
  const worn=slots.find(d=>v.equipped[d.key]===it.id);
  const totals=map=>{
@@ -2885,7 +2949,7 @@ function commit42(){
  const next=copy(it);next.intent=i;next.wants=w;next.wantsSet=true;
  if(k){
  const a=aff42(k),n=ui('value42').valueAsNumber;
- if(!pool42(it,i).includes(k)||!(n>0&&n<=maxOf(a.name))||!ui('value42').checkValidity())return alert('請核對詞條與數值，上限 '+maxOf(a.name));
+ if(!pool42(it,i).includes(k)||!(n>0&&n<=maxOf(a.name,it.level))||!ui('value42').checkValidity())return alert('請核對詞條與數值，上限 '+maxOf(a.name,it.level));
  if(!confirm('第 '+(i+1)+' 條：'+getGoalKey(it.affixes[i])+' → '+k+' '+n+'。確認已在遊戲中完成轉律？'))return;
  next.affixes[i]={...a,count:n,percent:usesPercent(a.name),transferred:true};
  finish42(next,k,when,on,tx42.cool);
@@ -2939,6 +3003,7 @@ function compare42(cool){
  return
  }
  const candidates=state.items.map((it,j)=>{
+ if(!guess43&&!it.guessed&&it.level!==tier43())return null;
  if(it.slot!==slot||slot==='武器'&&it.weaponType!==type)return null;
  let hits=0,match=0;
  rows.forEach((a,i)=>{const b=it.affixes[i];if(a.name&&sameLine(a,b)){match++;if(a.count===b.count)hits++}});
@@ -2949,15 +3014,15 @@ function compare42(cool){
    if(!old&&state.items.length)ui('scanHint').textContent+=' 未找到相符裝備，可從裝備庫選取原件更新。';
    return
  }
- scan42={rows,cheng:ui('cheng').checked,title,cool};
- box42('<h2>比對裝備 · '+esc42(state.role)+'</h2>'+candidates.map(({it,j})=>`<article><strong>${esc42(name42(it))} #${it.id.slice(-4)}</strong>${rows.map((a,i)=>'<p>'+(i+1)+'. '+esc42(summaryOf(it.affixes[i]))+' → '+(a.name?esc42(summaryOf(a)):'未辨識，保留原值')+'</p>').join('')}${btn42('更新原裝備','match42('+j+')',true)}</article>`).join('')+btn42('新增為另一件裝備',"ui('pop42').close()")+btn42('取消',"ui('pop42').close();resetForm()"))
+ scan42={level:tier43(),guess:guess43,rows,cheng:ui('cheng').checked,title,cool};
+ box42('<h2>比對裝備 · '+esc42(state.role)+'</h2>'+candidates.map(({it,j})=>`<article><strong>${esc42(name42(it))} · ${label43(it)} #${it.id.slice(-4)}</strong>${rows.map((a,i)=>'<p>'+(i+1)+'. '+esc42(summaryOf(it.affixes[i]))+' → '+(a.name?esc42(summaryOf(a)):'未辨識，保留原值')+'</p>').join('')}${btn42('更新原裝備','match42('+j+')',true)}</article>`).join('')+btn42('新增為另一件裝備',"ui('pop42').close()")+btn42('取消',"ui('pop42').close();resetForm()"))
 }
 function fill42(it,rows){
  const filled=rows.map((a,i)=>!a.name?it.affixes[i]:a.count==null&&sameLine(a,it.affixes[i])?it.affixes[i]:a);
  renderAffixSlotsEditor(filled);refreshGrowth()
 }
 function match42(j){
- const {rows,cheng,title,cool}=scan42;ui('pop42').close();startUpdate(state.items[j].id);scannedTime42=cool;
+ const {level,guess,rows,cheng,title,cool}=scan42;ui('pop42').close();startUpdate(state.items[j].id);scannedTime42=cool;if(!guess)setTier43(level,false);
  ui('cheng').checked=cheng||!!editing().cheng;
  if(title)ui('gearName').value=title;
  fill42(editing(),rows);
@@ -2994,7 +3059,7 @@ function panel42(img){
     if(plus<0)return {sp};
     return {sp,label:f(0,t,sp[plus][0]-2,t+39,70),digits:sp.slice(plus+1,dot+2).filter(([a,b])=>b-a>4).flatMap(([a,b])=>b-a>=20?[[a,(a+b)>>1],[((a+b)>>1)+1,b]]:[[a,b]]).map(([a,b])=>f(a,t,b+1,t+39,14)),pct:!!sp[dot+2]};
   });
-  return {rows,title:f(-125,-315,185,-231,72),partial:total===5}
+  return {anchor:{x,y,s},rows,title:f(-125,-315,185,-231,72),partial:total===5}
  }
 }
 function clock42(img){
@@ -3020,11 +3085,380 @@ let scannedTime42='';
 glyphs[3].push(...add42.marks);titleSamples.push(...add42.heads);
 ui('manual42').innerHTML=hours42('transferTime');
 
+titleSamples.push(['驚沙雲傘','AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAFBJBHJAAAAAAAAAAAAAGCAAAAAAAAAAAABDBAAAAAAAAAAAHEAAAAAAAAAAAAAAAAABAAADGOMPJONJJCAAAACLEAAAMJAAAAAAAAADIMNMFAAAAAAAAAACRLAAAAAAAAAAAAAAAAABAAAFLOMHFMKQDAAAAAAPMAAAMJAAAAAAAAAABJNACFGBAAAAAAAKQNJBAAAAAAAAAAAAAAABAAAAENJLHKOMAAAAAAAGDABBMJFHDAAAADJJKOSLNNVNCAAAAAGPHDNNEAAAAAAAAAAAAAABAAAGJNFPDLRNEAAAAFFAAAIFMJDNTGAAAKMIKKOIJEIFBAAAAGRJMIIPTNIDAAAAAAAAAAABAAAKKLMMGGCJQLEAAESHCCQENJCGKGAAAKEDMMQLLBAAAAACJLNONOOLKKJGBAAAAAAAAAABAAADDEPKLIKECCBAAAHEHIPBOJKRBAAAAACMGHMGIBAAAAAEFFLLPOHKEAAAAAAAAAAAAAABAAAAAFPKRKEAAAAAAAAFJCDALLUOAAAAAAADLNOOEAAAAAAAACLJLKNPBAAAAAAAAAAAAAABAAAAAFOKRKEAAAAAAAALGAAACOREAAAAAAACHHHHJLGAAAAAAEKLNOIJHDAAAAAAAAAAAAABAAAAAGQLPJJLKAAAAAHQCAAAKQDAAAAAAEKKOVNJIIGAAAABIMLLRQLLOODAAAAAAAAAAAABAAACHEKIFIDIOAAAAAJRAAAIQEAAAAAAAAADPMELHAAAAAAADGFDNJAAAAAAAAAAAAAAAAABAAAHOBLFIHGOJAAAAADJABIODAAAAAAAAAERRKJLTIAAAAAAAAAALJAAAAAAAAAAAAAAAAABAAAGIADABDOSDAAAAAAABKNCAAAAAAAAAAHPJFCALJAAAAAAAAAALIAAAAAAAAAAAAAAAAA']);
+glyphs[3].push(['傘武學增效','AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEEEEEEEEEECAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAABBAAAAAAAAABAAAAAAAAAAABAAAAAAAABAAAAAAIQQQQPQQQQPIAAAAAAAAAAAAAAAAAAAAAAAAAAAAKEAAAAAAAAEKCBAAAADIIKEJAAAAHCDFDJAAAABIBELBAAAAAIQQQPPQQQQQHAAAAAAAAAAAAAAAAAAAAAAAAAAAEPKCAAAAAABEMGLAAAAFOGIGMAAAALEDLIIAAAAAICHOBAAAAAIQQQQOOQQQPHAAAAAAAAAAAAAAAAAAAAAAAAAADMJIOJCAAAFHHMBIDAAADNHKIKAAAAKGHKNKKABFIIGKIEEAAAAIPQQQJGQPPOHAAAAAAAAAAAAAAAAAAAAAAAAABKMMNOPNEAADGJQMNJAABCMKNMPKCAFPMOOOLNABEIFGLNNHAAAAHPPPOEEPPPOHAAAAAAAAAAAAAAAAAAAAAAAAAEGLOLKEAAAHIKFLIAAAAJMIIKFCJDAAJEMORNGAAGJIJELKAAAAAHOPOFADGJONGAAAAAAAAAAAAAAAAAAAAAAAAAAELMMLDAAAAFJMKNBAAAIDDIOHBAAAAKHHLLJBAAEGNDIPFAAAAAHONGAAAAFONGAAAAAAAAAAAAAAAAAAAAAAAAACILSOLOHAAAKKIFPFAAAAEHMQLMEAAGNDILHMBAAAJSEJSCAAAAAHOMCAAAAFNMGAAAAAAAAAAAAAAAAAAAAAAAAACHHOJEEDAAANMIDIMEDAAEHIMDDBABIEAILFLBAAFKIKKMMDAAAAHOMCAAABJNMGAAAAAAAAAAAAAAAAAAAAAAAAAAAAKFAAAAAAIDAAANRFAAABILAAAAAAAAINJNAABHCAHEBMQFAAAGNNIGGHIMNMFAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDAAAAAAAAAAADMEAAABJHAAAAAAAAEFFJAAABABBAACECAAAGNNNNNNNMMLFAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGMNNNNNNMMLFAAAAAAAAAAAAAAAAAAAAA']);glyphs[1].push(['傘武學增效','AAAAAAHEAAAAAAAAAAAAAAAACKHBAAAAAAAAAAAABHGCLFGHCAAAAAAADCAAAAAABHCBAAAAAAAACBAAAEGAAAAAAAAAADRKAAAAAAAAAAAAAAAAANSGEBAAAAAAAACIKNJMPGHPJAAAAAAAGMEABHJFEQHBAAAAAAAAHMEAAHPDAAAAAAAACMPLJDAAAAAAAAABAAACELVILQFAAAAAAABLQJFHMHHQJAAAAAABDPJAAGOFIPCAAAAAAAAAELDAAJOBAAAAAAAENPGCKPKDAAAAAABBGKKLLMWHDKFAAAAAAAAGOHFHLGKODAAAAAABBNICEFJJNLLLEAAACDFHJKKICNJAABBAABHORHNIHPQROKGCAAAADFCCCIVOKNOKDAAAAAADNJHKNIPPFFBAAAABCPOKOMLSQNMTIAAADILMJJIEFQLKKMHAEJLMTKPOLNKKLKICAAFIKKLLJLTSJIIHCAAAAEIIQMKKMKLMNTMCAABHIROINMLPQLOPCAABBAHQGHOKLMOTHDCAKHDLKMQRJFKDAAAAAAJPNKLKBBNPAAAAAAAAAKQMMKHFEDAAHPKDAAAAAMIBMKHPQHSKBAABBBNPFHKLHCLVGAAAABEIPFNLJUHAABAAAABBBBFOGGJPDAAAAAAAEPGADKMMSUHBAAAAAAAABNHBKPMLJIGCAAABDKJDFQHDLHNPCAAAAACKOJONJKIBAAAAAAAAHIGPKJFPIAAAAAAAEKCBCGFHNJDCBAAAAAAABONFFIHIJLEAAAAACEDIOOCBFMQJAAAACFJKIMSSLKMONFAAAAAALNGNCEDKOBAAAAAAABEGHIJQPKLNMFBAAABHNNGBEQMIHNMBBAAABBBGRQICAMSEAAAACILKKKROGGGGGDAAAAAANONPIHEEQLCADAAAAAEJJJIMQGEEECAAAAFNKDAADQNJHKNBBAAAABIQKMUHGOPRHBAAAAAAAAOKAAAAAAAAAAABNRKFBAAAJTNIKAAAAAAAABBINCAAAAAAAAABBAAADQMHGKMBAAAAEJKGBCJMNGDNTPKFAAAAABNJAAAAAAAAAAABDDAABBBBBIRVOAAAAAAAACIQLBAAAAAAAAAAAAAADPOJKRLAAAAADEBABBDGCBACIMNKAAAAAALHAAAAAAAAAAABAAABBBBBBAGPMAAAAAAAAAHTFAAAAAAAAAAAAAAABHEACOGABAAABBBABBABAAABBAAA']);
+glyphs[3].push(['小無相','AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAEIIIIIIIIIIEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDAAAAAAACCAAAAAAAAAAACAAAAAAADBAAAAAAAAIQQQQQQQQQPHAAAAAAAAAAAAAAAABHGINDAAAAAAGFAAAAAABEKAAAAAAAEKAAAAAAAAAAAKGAAAAACMHFJGAAAAAIQQQQQQQQQPHAAAAAAAAAAAAAAAAANIJSDAAAAAAJMAAAAAABKLJLFAAAADLBBDGDAAABEDNEAAAAAGQNMKLDAAAAIPQQQNLQPPOHAAAAAAAAAAAAAAAAAMLNMAAAAAAAILAAAAAACKKKLIAAACHPJLHLLAADKNIOIJFAAAKQPMHMEAAAAIPQPPIEPPPOGAAAAAAAAAAAAAAAABILNMMGAAABAHMCDAAAAEIJKKMBAAFOPGKEHMAAAHLHHKLBAAELRNINJAAAAAHPPPNDFOPPOGAAAAAAAAAAAAAABGOKMGIGAAAAIBHMALKBABKPOOPLDAABOSNNGILAAAHKGGMJAAACKMLLJOKCAAAHPPNDACDGNNHAAAAAAAAAAAAAAAAJJLJOLAAAEMAGMADQEAADKKLNJHBAHKMINHILAABKNEKQEAAAAFHLNEDFCAAAHONFAAAAFONGAAAAAAAAAAAAAAAAJKKJQDAAAIKAGLAAECBIKMKKKKJBDHFLEKBGLABLMDALREAAAABFOOHEBAAAAHOLCAAAAGNMGAAAAAAAAAAAAAAACMLNKNIBAABBDNLAABBABHFHIEIEABBGLFOIMLAADBBHIINDAACGHNMIKDAAAAGOMDBBBCKNMGAAAAAAAAAAAAAAAINHNECOOFAAABPJBAAAACNEJHEHKABBGJCEBHHAAAADGBALSGAABBLHAAAAAAAGNNLKKJLNNMGAAAAAAAAAAAAAAAABDIABDGDAAAADCBAAAABFBCBBBCABBBCBBBBBAAAABBBBCGEAABCLEAAAAAAAGNNMNMNMNMLFAAAAAAAAAAAAAAAAAABAABAAAAAAABBBAAAAAAABBBAABBBBBBBBBAAAAABBBBAAAABBBAAAAAAAAFMNNNMNMMNLFAAAAAAAAAAA']);glyphs[1].push(['小無相','AAAABCEIEAAAAAAAAAABDAAAAAAAAAAAABCMEAAAAAAAAAABKFAAAAAAAAAAAAAAAAAGJAAAAAAAAAAILABBCBAAAACKJIIPMAAAAAAAAAABLMBAAAAAAAABBBGPDAAAAAAAAAABMLBAAAAAAAAAAAAAAABJQBAAAAAAAADLQFDKMGAAAABOMIGPMAAAAAAAAAAAMXBAAAAAAAABBCONHJLHAAAAAAABLLBBBDFHEAAAAAACFFBOMBBAAAAAADIPRLKLLMFAAAAMPJKRGAAAAAAAAAAAKWAAAAAAAAAABLMKLKMKAAAAAAABMPHKKJJQPBAAAFKOMKHQHHKJBAAAAFNOQPQKKOHAAAAGMHKLEGEAAAAAAAAAKWAABAAAAAAACIEJHKJOBAAABCHJSQIOIBBLQCAAABDPGAONJQNHBAAAABJOQNJLPKAAFIJKMKJJKNMAAAAAAEBBJXBCIDAAAAAABQJOMQOSJCBAABEIUNCNNKIKPBAAAABPHDKCBPJAAAACHJKNOLGLRGBAGJQJNNGHJEAAAAAAELBAJXAAIQIBAAAFKUPPPPPMHCAAAACNUSMNMGFKPBAAAACPGDIJFQFAAAAACHMMNLKKKPLIBBNLNNIJSIAAAAAALNAAIXBABMTGAAABDQJJKJKEDCAAAAJLOMHNNJHLPAAAAACQMIBKQNBAAAAAAEJKKNNHBFHGBANLNMJMODAAAAADRKAAIXAABDMEACGIIRPNNNMLNLCAAGLDNJBNNIGLPAAAEJONHCAHVJBAAAAAABBHMROICAAAAAMKNNHTLAAAAAACIDAAIWAABABBACHKLKIHFFDGDCAACGCBOJBOJDEMPAAAEMICBBDNPPEAAAAABBCHMSRMLMFADGQMPPMLOJCAAAAAAABJQWAAAAAAABBCLFFLENFKMDAABABCQIAOOLLSOAAAAAAABENJCMQFBBAABHJJJQPJJKFAIOMFMNFBGRRMGAAAAAAFSRABAAAAAABJUCDLCJEDPHBABBBCOGBFEBBOJAAAAAAADIEBBDPTNEAAABBBCNKAAAAAABBANJABBFIHFAAAAAAAFEBBBAAAAAAHLABCBBBADCAABBBBDCBBBBBCBAAAAAAABABBBBDIIEAAAABBGRHAAAAAAABBIGABBABBAAAAAAAAAABBBAAAAAAAAAAABABABAAABBBBBBBBBBBBAAAAAAABBBBBBBBAAAAAABBBCIDAAAAA']);
+const owner43='DP6o53PUR6fey5XVwc3aoVgzi1C3', root43=()=>joined&&account?.uid===owner43;
+const base43={latest:100,tiers:{91:{},96:{},100:{...maxima,武器武學:7.4}},weapons:[...WEAPON_TYPES],elements:[...ELEMENT_TYPES],styles:Object.values(STYLES_BY_ELEMENT).flat().map(t=>({...t,enabled:true,prefer:recommendations.find(r=>r.style===t.name).type})),recs:copy(recommendations),news:[]};
+delete base43.tiers[100].全武學增效;
+let live43=copy(base43),draft43,rev43=0,work43=0,baseRev43=0,admin43=false,tab43=0,selected43=0,level43=100,guess43=true,edit43=-1;
+const limits43=Object.keys(base43.tiers[100]);
+const names43=k=>({全武學增傷:'全武學增效',武器武學:'各武器武學增傷／增效',拳甲:'手甲',繩標:'繩鏢',鼓:'舞綾鼓'}[k]||recLabels[k]||k);
+function value43(n,l){
+ const key=/武學增[效傷]$/.test(n)?n.startsWith('全')?'全武學增傷':'武器武學':n;
+ return live43.tiers[l]?.[key]??live43.tiers[100][key]??0
+}
+const tier43=()=>Number(ui('tier43').value)||live43.latest;
+const label43=it=>(it.level||100)+'階'+(it.guessed?'（推測）':'');
+const levels43=()=>Object.keys(live43.tiers).map(Number).sort((a,b)=>b-a).map(n=>[n,n+'階']);
+function setTier43(n=live43.latest,guess=true){
+ const all=levels43();if(!live43.tiers[n])all.push([n,n+'階']);
+ ui('tier43').innerHTML=opts42(all,n);guess43=guess;
+ ui('tierHint43').textContent=(guess?'推測值 · 請確認':'已指定')+(limits43.some(k=>!live43.tiers[n]?.[k])?' ｜ 未設定的滿值暫用 100 階':'');
+ ui('confirm43').hidden=!guess;
+}
+function panelGrade43(img){
+ const anchor=panel42(img)?.anchor;if(!anchor)return '';
+ const {x,y,s}=anchor,c=document.createElement('canvas');c.width=220;c.height=62;
+ const g=c.getContext('2d');g.drawImage(img,x+37*s,y-181*s,220*s,62*s,0,0,220,62);
+ const a=g.getImageData(0,0,220,62).data;
+ return feature(Array.from({length:220},(_,i)=>Array.from({length:62},(_,j)=>Math.max(0,Math.min(150,a[4*i+1])-a[4*(i+j*220)+1]-20))),64,16)
+}
+const barTiers43=[[96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHIIBAAEGCADGHECJFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGKAKGAHHBAADHDHEJCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKIBOHCMHGBADHHIEIHGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJIODINEJIAEIFCHFDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJAJEAHJAEFAJHGHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHHBAEMIKBAGFAIEEHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAEEBAAECAEEHGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTUUUTTTTTTSRSRRRRRRRRQPPPPPPPONYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYXXWWWWVVVVVVVUTTTTTSSRQYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYXXWWWWVVVVVVVUTSSSSSSRQ"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]];
+function detect43(img,bars){
+ const old=editing(),[n,d]=bars?classify(panelGrade43(img),barTiers43):classify(tierCrop43(img,ui('itemSlot').value),tierModel43);
+ if(d<.15&&live43.tiers[n])setTier43(n,false);
+ else if(old)setTier43(old.level,old.guessed);
+ else setTier43();
+}
+function batch43(){
+ const ids=[...document.querySelectorAll('.sel43:checked')].map(x=>x.value);
+ const n=+ui('target43').value,items=state.items.filter(x=>ids.includes(x.id));
+ if(!items.length)return alert('請勾選要修改的裝備');
+ if(items.some(it=>it.affixes.some(a=>a.count>limitOf(a.name,it.cheng,n))))return alert('有詞條高於此等階上限，請先核對。未修改資料。');
+ if(confirm('將勾選的 '+items.length+' 件裝備確認為 '+n+' 階？不變更數值。')&&planChange(()=>items.forEach(it=>Object.assign(it,{level:n,guessed:false}))))renderAll()
+}
+function apply43(c,rev){
+ live43=c;rev43=rev;
+ WEAPON_TYPES.splice(0,WEAPON_TYPES.length,...c.weapons);
+ ELEMENT_TYPES.splice(0,ELEMENT_TYPES.length,...c.elements);
+ for(const e of c.elements)STYLES_BY_ELEMENT[e]=c.styles.filter(s=>s.name.startsWith(e+'·'));
+ recommendations.splice(0,recommendations.length,...c.recs);
+ ui('recTotal43').textContent=c.styles.filter(s=>s.enabled).length+' 流派 · '+c.recs.filter(r=>c.styles.some(s=>s.name===r.style&&s.enabled)).length+' 套';
+ ui('filterTier43').innerHTML=opts42([['','所有等階'],['?','等階待確認'],...levels43()],'');
+ ui('target43').innerHTML=opts42(levels43(),c.latest);
+}
+function check43(c,strict=true){
+ const fail=m=>{throw Error(m)},word=x=>typeof x==='string'&&/^[\p{Script=Han}a-zA-Z0-9]{1,12}$/u.test(x);
+ for(const key of ['elements','weapons']){
+ if(!c[key].every(word)||new Set(c[key]).size!==c[key].length||base43[key].some(x=>!c[key].includes(x)))fail('武器或屬性名稱重複或無效')
+ }
+ if(!Number.isInteger(c.latest)||!c.tiers[c.latest]||limits43.some(k=>!c.tiers[100]?.[k]))fail('請保留完整的 100 階滿值及預設等階');
+ for(const [n,row] of Object.entries(c.tiers)){
+ if(!/^[1-9]\d{0,3}$/.test(n))fail('等階格式錯誤');
+ for(const [k,v] of Object.entries(row))if(!limits43.includes(k)||!Number.isFinite(v)||v<=0||v>99999)fail(k+' 滿值無效')
+ }
+ const styles=new Set();
+ for(const t of c.styles){
+ const [e,x,...tail]=t.name.split('·');
+ if(!c.elements.includes(e)||!word(x)||tail.length||styles.has(t.name)||!c.weapons.includes(t.main)||!c.weapons.includes(t.sub)||!['大外','小外'].includes(t.prefer))fail('流派設定錯誤 '+t.name);
+ styles.add(t.name)
+ }
+ if(base43.styles.some(t=>!styles.has(t.name))||!c.styles.some(t=>t.enabled))fail('請保留既有流派及至少一個開放流派');
+ const pairs=new Set();
+ for(const r of c.recs){
+ const t=c.styles.find(t=>t.name===r.style);
+ if(!t||r.element!==r.style.split('·')[0]||!['大外','小外'].includes(r.type)||typeof r.name!=='string'||r.name.length>32)fail('配置格式錯誤');
+ const id=[r.style,r.type,r.name].join('/');
+ if(strict&&(pairs.has(id)||Object.values(r.goals).reduce((a,b)=>a+b,0)!==40))fail(id+' 重複或未滿 40 條');
+ pairs.add(id);
+ for(const [k,v] of Object.entries(r.goals))if(!keys43(t,c,!strict).includes(k)||!Number.isInteger(v)||v<1)fail(id+' 詞條不符：'+k)
+ }
+ for(const a of c.news)if(typeof a.title!=='string'||!a.title.trim()||typeof a.body!=='string'||!['頂部','彈出','兩者'].includes(a.mode)||[a.start,a.end].some(t=>t&&!Number.isFinite(time42(t)))||a.start&&a.end&&a.end<=a.start)fail('公告標題或時段錯誤');
+ if(new Blob([JSON.stringify(c)]).size>300000)fail('設定超過 300 KB');return c
+}
+function keys43(t,c=draft43,all=false){
+ return [...new Set(['大外','小外','勁','勢','敏','會心','會意','精準',...c.elements.flatMap(e=>['大'+e,'小'+e]),...(all?c.weapons:[t.main,t.sub]).map(getWeaponDmgName),'全武學增傷','全奇術增傷','首領增傷','玩家增傷'])]
+}
+function safeVersion43(s){return s.exists()?{data:check43(JSON.parse(s.data().json),s.id!=='draft'),rev:s.data().rev}:null}
+const doc43=(key,coll='game')=>cloud.doc(cloud.db,coll,key);
+const read43=(key,coll)=>cloud.getDocFromServer(doc43(key,coll));
+function error43(e){alert('操作未完成：'+(e.code||e.message||e))}
+function uid43(){
+ ui('uidBox43').hidden=!account;
+ ui('uid43').value=account?.uid||'';
+}
+async function auth43(){
+ uid43();if(!joined)return;
+ try{admin43=root43()||(await read43(account.uid,'editors')).exists()}catch{admin43=false}
+ ui('manage43').hidden=!admin43
+}
+function news43(){
+ const now=Date.now(),news=live43.news.filter(a=>a.enabled&&(!a.start||time42(a.start)<=now)&&(!a.end||time42(a.end)>now));
+ const show=a=>'<article><strong>'+esc42(a.title)+'</strong><div style="white-space:pre-wrap">'+esc42(a.body)+'</div></article>';
+ ui('banner43').innerHTML=news.filter(a=>a.mode!=='彈出').map(show).join('');
+ if(document.querySelector('dialog[open]'))return;
+ const pending=news.filter(a=>a.mode!=='頂部'&&!seen43.has(a.id)&&!localStorage.getItem('skip43:'+a.id));
+ if(!pending.length)return;
+ pending.forEach(a=>seen43.add(a.id));
+ box42('<h2>網站公告</h2>'+pending.map((a,i)=>show(a)+'<label><input type="checkbox" id="skip43'+i+'"> 不再顯示這則公告</label>').join(''));
+ ui('pop42').addEventListener('close',()=>pending.forEach((a,i)=>{if(ui('skip43'+i)?.checked)localStorage.setItem('skip43:'+a.id,'1')}),{once:true})
+}
+const seen43=new Set();
+function protect43(c,prior){
+ for(const k of ['elements','weapons'])for(const v of prior[k])if(!c[k].includes(v))c[k].push(v);
+ for(const t of prior.styles)if(!c.styles.some(x=>x.name===t.name))c.styles.push({...t,enabled:false});
+ for(const n of Object.keys(prior.tiers))c.tiers[n]??={};
+ return c
+}
+async function catalog43(){
+ if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
+ try{
+ const c=await connect24();
+ if(!c.onSnapshot)return;
+ c.onSnapshot(doc43('live'),s=>{
+ try{
+ const v=safeVersion43(s);if(!v||v.rev<=rev43)return;
+ localStorage.setItem('bbCatalog43',JSON.stringify(v));
+ if(!joined&&!ui('accountBox').open&&!ui('admin43').open&&!ui('view-add').classList.contains('active')&&!state.items.length&&!state.plans.some(p=>p.draft)&&rev43===0){
+ apply43(v.data,v.rev);fillSelect('elementSelect',ELEMENT_TYPES,state.element);populateStyleSelect();fillSelect('itemWeaponType',WEAPON_TYPES,ui('itemWeaponType').value);setTier43();renderAll();renderRec();news43();
+ }else{
+ live43.news=v.data.news;news43();ui('reload43').hidden=false;
+ }
+ }catch(e){console.error(e)}
+ },()=>ui('catalogStatus43').textContent='遊戲資料離線 · 使用暫存版本')
+ }catch{ui('catalogStatus43').textContent='遊戲資料離線 · 使用暫存版本'}
+}
+
+const tabs43=['後台總覽','流派管理','武器與屬性','推薦配置','等階與滿值','網站公告','版本管理','管理員權限'];
+const action43=(t,fn,hot)=>btn42(t,fn,hot);
+const field43=(label,id,v='',type='text')=>`<label>${esc42(label)}<input id="${id}" class="input" type="${type}" value="${esc42(v)}"></label>`;
+const sel43=(id,arr,v,act='')=>`<select id="${id}" class="select" onchange="${act}">${opts42(arr.map(x=>Array.isArray(x)?x:[x,x]),v)}</select>`;
+const row43=s=>'<div class="row">'+s+'</div>';
+const val43=k=>ui(k).value.trim();
+function guard43(fn){try{return fn()}catch(e){error43(e)}}
+let dirty43=false;
+function mark43(){dirty43=true;ui('flag43').textContent='尚未儲存草稿'}
+function changed43(){mark43();page43(tab43)}
+function leave43(){if(!dirty43||confirm('離開後未儲存的後台修改會消失，確定離開？'))ui('admin43').close()}
+async function start43(){
+ if(!admin43||!joined)return;
+ try{
+ const [live,draft]=await Promise.all([read43('live'),read43('draft')]);
+ const v=safeVersion43(live),d=safeVersion43(draft);
+ if((v?.rev||0)!==rev43)throw Error('請重新整理取得最新發布資料');
+ work43=d?.rev||0;baseRev43=rev43;dirty43=false;
+ draft43=copy(d?.data||live43);
+ if(d&&draft.data().note!==String(rev43)&&!confirm('草稿建立於舊版本。確定載入此草稿？取消則載入最新正式版本。'))draft43=copy(live43);
+ level43=draft43.latest;selected43=0;edit43=-1;
+ ui('admin43').showModal();ui('flag43').textContent='正式版 '+rev43+' · 草稿 '+work43;page43(0)
+ }catch(e){error43(e)}
+}
+function page43(tab){
+ tab43=tab;const c=draft43,main=ui('area43'),b=btn42;
+ ui('nav43').innerHTML=tabs43.slice(0,root43()?8:7).map((n,i)=>b(n,'page43('+i+')',i===tab)).join('');
+ let h='<h2>'+tabs43[tab]+'</h2>';
+ if(tab===0)h+=row43([[c.styles.length,'流派'],[c.recs.length,'推薦配置'],[c.latest,'最新等階'],[c.news.length,'公告']].map(([v,n])=>'<article><h2>'+v+'</h2>'+n+'</article>').join(''))+
+ '<p>編輯後先按各區的套用按鈕，再儲存共用草稿或發布。正式發布不會替換玩家自訂目標。</p>'+row43(b('匯出遊戲資料','export43()')+'<label>匯入 JSON 草稿<input type="file" accept=".json" onchange="import43(this.files[0])"></label>');
+ if(tab===1)h+=b('新增流派','style43(-1)',true)+c.styles.map((s,i)=>'<article>'+row43('<b>'+s.name+'</b> '+s.main+' ／ '+s.sub+' · '+s.prefer+' · '+(s.enabled?'開放':'停用')+b('編輯','style43('+i+')')+(i?b('上移','move43('+i+')'):'')+(i<c.styles.length-1?b('下移','move43('+(i+1)+')'):''))+'</article>').join('');
+ if(tab===2)h+=['weapons','elements'].map((k,i)=>'<article><h3>'+(i?'屬性':'武器')+'</h3>'+c[k].map(n=>'<span class="tag">'+names43(n)+'</span>').join(' ')+row43(field43('新增名稱',k)+b('加入',"add43('"+k+"')",true))+'</article>').join('')+'<p>既有識別名稱保留，避免破壞歷史方案。新增武器後可在流派管理配對。</p>';
+ if(tab===3){
+ const s=c.styles[selected43];h+=row43(sel43('choose43',c.styles.map((x,i)=>[i,x.name]),selected43,'selected43=+this.value;page43(3)')+b('新增配置','rec43(-1)',true));
+ h+=c.recs.map((r,i)=>r.style!==s.name?'':'<article><strong>'+r.type+' · '+esc42(r.name||'基本配置')+'</strong><p>'+esc42(Object.entries(r.goals).map(([k,n])=>n+names43(k)).join(' ＋ '))+'</p>'+row43(b('編輯','rec43('+i+')')+b('複製','rec43('+i+',true)')+b('刪除',"remove43('recs',"+i+")"))+'</article>').join('')
+ }
+ if(tab===4){
+ const levels=Object.keys(c.tiers).map(Number).sort((a,b)=>b-a);
+ h+=row43(sel43('levels43',levels.map(n=>[n,n+' 階'+(n===c.latest?' · 預設':'')]),level43,'level43=+this.value;page43(4)')+b('新增等階','addLevel43()')+b('設為預設','draft43.latest=level43;changed43()'));
+ h+=row43(sel43('copy43',levels,100)+b('複製滿值至表格','preview43(draft43.tiers[+val43("copy43")])'.replaceAll('"',"'"))+b('下載 Excel 範本','excel43()')+'<label>匯入 Excel<input type="file" accept=".xlsx" onchange="sheet43(this.files[0])"></label>');
+ h+='<p>數值以遊戲顯示單位填寫，例如 10.4% 填 10.4。留白沿用 100 階。匯入後先預覽，按套用才會寫入草稿。</p>'+paste43(true)+grid43(limits43,c.tiers[level43],true)+b('套用此等階滿值','guard43(saveLevel43)',true)
+ }
+ if(tab===5)h+=b('新增公告','notice43(-1)',true)+c.news.map((a,i)=>'<article><strong>'+esc42(a.title)+'</strong> · '+a.mode+' · '+(a.enabled?'開放':'停用')+row43(b('編輯','notice43('+i+')')+b('刪除',"remove43('news',"+i+")"))+'</article>').join('');
+ if(tab>=6)h+='<div id="remote43">載入中…</div>';
+ main.innerHTML=h;main.scrollTop=0;if(tab>=6)remote43(tab)
+}
+function remove43(k,i){if(confirm('從草稿刪除此項？')){draft43[k].splice(i,1);changed43()}}
+function move43(i){const a=draft43.styles;a.splice(i-1,0,...a.splice(i,1));changed43()}
+function add43(k){
+ const v=val43(k);if(!/^[\p{Script=Han}A-Za-z0-9]{1,12}$/u.test(v)||draft43[k].includes(v))return alert('請填寫不重複的名稱（1～12 字）');
+ draft43[k].push(v);changed43()
+}
+function style43(i){
+ const c=draft43,t=c.styles[i]||{name:'',enabled:true};
+ ui('area43').innerHTML='<h2>編輯流派</h2>'+ (i<0?'屬性'+sel43('att43',c.elements)+field43('流派名稱（不含屬性）','name43'):'<h3>'+t.name+'</h3>')+
+ '主武器'+sel43('main43',c.weapons,t.main)+'副武器'+sel43('sub43',c.weapons,t.sub)+'優先方向'+sel43('prefer43',['大外','小外'],t.prefer)+
+ '<label><input id="enabled43" type="checkbox" '+(t.enabled?'checked':'')+'> 開放使用</label>'+btn42('套用流派','saveStyle43('+i+')',true)
+}
+function saveStyle43(i){
+ const name=i<0?val43('att43')+'·'+val43('name43'):draft43.styles[i].name;
+ if(i<0&&(!/^[\p{Script=Han}A-Za-z0-9]{1,12}$/u.test(val43('name43'))||draft43.styles.some(x=>x.name===name)))return alert('流派名稱不符或重複');
+ draft43.styles[i<0?draft43.styles.length:i]={name,main:val43('main43'),sub:val43('sub43'),prefer:val43('prefer43'),enabled:ui('enabled43').checked};changed43()
+}
+function grid43(keys,values,cap){
+ return '<div class="grid43">'+keys.map(k=>`<label>${esc42(names43(k))}<input class="input" data-key43="${k}" type="number" min="0" step="${cap?0.1:1}" value="${values[k]??''}" placeholder="${cap?'沿用 100 階':'0'}" oninput="totals43()"><small></small></label>`).join('')+'</div><p id="total43"></p>'
+}
+const cells43=()=>[...ui('area43').querySelectorAll('[data-key43]')];
+function totals43(){
+ let n=0;for(const x of cells43()){
+ n+=+x.value;if(tab43===4)x.nextElementSibling.textContent=x.value?'承音 '+(Math.round(+x.value*9.4)/10):''
+ }
+ ui('total43').textContent=tab43===3?'合計 '+n+' / 40 條':'';
+}
+function paste43(cap){
+ return '<textarea class="input" rows="3" id="paste43" placeholder="'+(cap?'100階 大外 90.6 敏 57.4 會心 10.4%':'12大外 8敏 6會心…')+'"></textarea>'+btn42('解析並預覽','guard43(parse43)')
+}
+function rec43(i,dup=false){
+ const t=draft43.styles[selected43],r=draft43.recs[i]||{name:'',type:t.prefer,goals:{}};
+ edit43=dup?-1:i;
+ ui('area43').innerHTML='<h2>'+t.name+' · 推薦配置</h2>'+row43(field43('配置名稱','name43',r.name+(dup?' 副本':''))+sel43('type43',['大外','小外'],r.type))+paste43(false)+grid43(keys43(t),r.goals,false)+btn42('套用配置','guard43(saveRec43)',true);
+ totals43()
+}
+function values43(){
+ const out={};for(const x of cells43()){
+ if(x.validity.badInput||!x.checkValidity()||tab43===4&&x.value!==''&&+x.value<=0)throw Error('請檢查 '+x.dataset.key43);
+ if(+x.value>0)out[x.dataset.key43]=+x.value
+ }return out
+}
+function saveRec43(){
+ const t=draft43.styles[selected43],goals=values43(),name=val43('name43'),type=val43('type43');
+ if(name.length>32||Object.values(goals).reduce((a,b)=>a+b,0)!==40||draft43.recs.some((x,i)=>i!==edit43&&x.style===t.name&&x.type===type&&x.name===name))throw Error('需恰好 40 條，名稱限 32 字且同方向不可重複');
+ draft43.recs[edit43<0?draft43.recs.length:edit43]={name,type,goals,style:t.name,element:t.name.split('·')[0]};changed43()
+}
+function alias43(n){
+ n=n.replaceAll('手甲','拳甲').replaceAll('繩鏢','繩標').replaceAll('舞綾鼓','鼓').replaceAll('率','');
+ const a={最大外功攻擊:'大外',最小外功攻擊:'小外',最大外功:'大外',最小外功:'小外',全武:'全武學增傷',全武增:'全武學增傷',全武學增效:'全武學增傷',首領:'首領增傷',首領增:'首領增傷',對首領單位增傷:'首領增傷',對玩家增傷:'玩家增傷',意:'會意',各武器武學增傷:'武器武學',各武器武學增效:'武器武學','各武器武學增傷／增效':'武器武學'};
+ if(Object.hasOwn(a,n))return a[n];
+ for(const w of draft43.weapons)if([w+'增',w+'武增',w+'武學增傷',w+'武學增效'].includes(n))return getWeaponDmgName(w);
+ return n
+}
+function preview43(v){
+ for(const [k,n] of Object.entries(v))if(!cells43().some(x=>x.dataset.key43===k)||!(Number.isFinite(n)&&n>0))throw Error('無法匯入 '+k);
+ if(!Object.keys(v).length)throw Error('沒有資料');
+ for(const x of cells43())x.value=v[x.dataset.key43]??'';
+ totals43()
+}
+function parse43(){
+ let t=val43('paste43').replace(/\s*([+＋，,、；;：:])\s*/g,' ').trim();
+ const level=t.match(/^(\d+)階/);if(level){if(+level[1]!==level43)throw Error('等階不符');t=t.slice(level[0].length)}
+ const re=tab43===4?/^([^\d\s]+)\s*(\d+(?:\.\d+)?)%?/:/^(\d+)\s*([^\d\s]+)/,v={};
+ while(t.trim()){
+ t=t.trim();const m=t.match(re);if(!m)throw Error('無法解析 '+t.slice(0,20));
+ const k=alias43(m[tab43===4?1:2]);if(Object.hasOwn(v,k))throw Error('重複詞條 '+k);v[k]=+m[tab43===4?2:1];t=t.slice(m[0].length)
+ }
+ preview43(tab43===4?{...values43(),...v}:v)
+}
+function addLevel43(){
+ const n=Number(prompt('新增等階，例如 105'));if(!Number.isInteger(n)||n<1||n>9999||draft43.tiers[n])return;
+ draft43.tiers[n]={};level43=n;changed43()
+}
+function saveLevel43(){
+ const v=values43();if(level43===100&&limits43.some(k=>!v[k]))throw Error('100 階滿值不可空白');
+ draft43.tiers[level43]=v;changed43()
+}
+function notice43(i){
+ const a=draft43.news[i]||{enabled:true};
+ ui('area43').innerHTML='<h2>網站公告</h2>'+field43('標題','name43',a.title)+'<textarea id="body43" class="input" rows="5">'+esc42(a.body)+'</textarea>'+sel43('mode43',['頂部','彈出','兩者'],a.mode)+field43('開始（台灣，空白立即）','start43',a.start,'datetime-local')+field43('結束（空白不限）','end43',a.end,'datetime-local')+'<label><input id="enabled43" type="checkbox" '+(a.enabled?'checked':'')+'> 啟用</label>'+btn42('套用公告','saveNotice43('+i+')',true)
+}
+function saveNotice43(i){
+ if(!val43('name43'))return alert('請填寫標題');
+ draft43.news[i<0?draft43.news.length:i]={id:crypto.randomUUID(),title:val43('name43'),body:val43('body43'),mode:val43('mode43'),start:val43('start43'),end:val43('end43'),enabled:ui('enabled43').checked};changed43()
+}
+async function store43(publish){
+ try{
+ if(!joined||!admin43)return;
+ if(!ui('area43').querySelector('h2'))return;
+ if(ui('name43')||ui('prefer43')||tab43===4&&stable24(values43())!==stable24(draft43.tiers[level43]))throw Error('請先套用編輯中的表格');
+ const json=JSON.stringify(check43(draft43,publish));
+ const note=publish?prompt('發布至所有玩家。請輸入本次修改摘要（150 字內）')?.trim():String(baseRev43);
+ if(!note||note.length>150)return;
+ const w=work43,r=baseRev43;
+ await cloud.runTransaction(cloud.db,async tx=>{
+ const dr=doc43('draft'),pub=doc43('live');
+ const a=await tx.get(dr),b=await tx.get(pub);
+ if((a.data()?.rev||0)!==w||(b.data()?.rev||0)!==r)throw Error('草稿或正式版本已更新，請匯出備份並重新載入');
+ const at=cloud.serverTimestamp();
+ tx.set(dr,{json,rev:w+1,at,note:String(r+Number(publish))});
+ if(publish){
+ const value={json,rev:r+1,at,note};
+ tx.set(pub,value);tx.set(doc43(String(r+1),'releases'),value)
+ }
+ });
+ dirty43=false;work43++;if(publish){baseRev43++;ui('reload43').hidden=false}
+ ui('flag43').textContent=publish?'已發布 v'+baseRev43+'，請返回並重新整理':'已儲存共用草稿 '+work43;
+ }catch(e){error43(e)}
+}
+async function remote43(tab){
+ const el=ui('remote43');
+ try{
+ if(tab===7&&!root43())return;
+ const snap=await cloud.getDocs(cloud.collection(cloud.db,tab===7?'editors':'releases'));
+ if(tab===7){
+ el.innerHTML='<p>最高管理員（固定） · '+owner43+'</p>'+row43(field43('一般管理員 UID','addUid43')+btn42('新增管理員','grant43()',true));
+ for(const d of snap.docs)if(/^[a-zA-Z0-9_-]{1,128}$/.test(d.id))el.innerHTML+='<article>'+d.id+' '+btn42('移除',"grant43('"+d.id+"')")+'</article>'
+ }else{
+ el.innerHTML='<p>回復會將該版本載入編輯區，確認後再發布為新版本。</p>'+btn42('載入內建初始版本','restore43(0)');
+ for(const d of [...snap.docs].sort((a,b)=>b.data().rev-a.data().rev)){
+ const v=d.data();el.innerHTML+='<article><b>v'+Number(v.rev)+'</b> · '+esc42(v.at?.toDate()?.toLocaleString('zh-TW'))+'<p>'+esc42(v.note)+'</p>'+btn42('載入此版本','restore43('+Number(v.rev)+')')+'</article>'
+ }
+ }
+ }catch(e){el.textContent=e.code||e.message}
+}
+async function grant43(uid){
+ if(!root43())return;
+ const k=uid||val43('addUid43');
+ if(!/^[a-zA-Z0-9_-]{1,128}$/.test(k)||k===owner43)return alert('請輸入其他有效 UID');
+ if(!confirm((uid?'移除':'授予')+'管理權限：'+k+'？'))return;
+ try{if(uid)await cloud.deleteDoc(doc43(k,'editors'));else await cloud.setDoc(doc43(k,'editors'),{added:cloud.serverTimestamp()});remote43(7)}catch(e){error43(e)}
+}
+function accept43(c){
+ if(!confirm('以此資料取代目前編輯區？正式版本不會變更。'))return;
+ draft43=check43(protect43(c,live43),false);selected43=0;level43=draft43.latest;tab43=0;changed43()
+}
+async function restore43(n){try{accept43(n?safeVersion43(await read43(String(n),'releases')).data:copy(base43))}catch(e){error43(e)}}
+async function import43(f){try{if(f)accept43(check43(JSON.parse(await f.text()),false))}catch(e){error43(e)}}
+function export43(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft43,null,2)]));a.download='BB-game-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function sheet43(file){
+ if(!file)return;
+ try{
+ if(file.size>3000000)throw Error('請使用 3 MB 以下的範本');
+ const target=level43,raw=await file.arrayBuffer(),d=new DataView(raw),txt=new TextDecoder(),entries={};
+ const u=i=>d.getUint16(i,true),v=i=>d.getUint32(i,true);
+ let i=d.byteLength-22;while(i>=0&&v(i)!==0x06054b50)i--;if(i<0)throw Error('請使用 .xlsx 範本');
+ for(let j=v(i+16);j<i&&v(j)===0x02014b50;j+=46+u(j+28)+u(j+30)+u(j+32)){
+ const name=txt.decode(raw.slice(j+46,j+46+u(j+28)));if(!['xl/sharedStrings.xml','xl/worksheets/sheet1.xml'].includes(name))continue;
+ const pos=v(j+42),a=pos+30+u(pos+26)+u(pos+28);
+ if(v(j+24)>2000000)throw Error('工作表太大');
+ let bytes=raw.slice(a,a+v(j+20));
+ if(u(j+10)===8)bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+ entries[name]=new DOMParser().parseFromString(txt.decode(bytes),'application/xml')
+ }
+ const ss=[...(entries['xl/sharedStrings.xml']?.querySelectorAll('si')||[])].map(x=>x.textContent);
+ const out={};
+ for(const row of entries['xl/worksheets/sheet1.xml'].querySelectorAll('row')){
+ const fields={};for(const cell of row.querySelectorAll('c')){
+ if(cell.querySelector('f'))throw Error('請使用純數字，勿填公式');
+ const t=cell.getAttribute('t'),s=cell.querySelector('v')?.textContent??cell.querySelector('is')?.textContent??'';
+ fields[cell.getAttribute('r')[0]]=t==='s'?ss[+s]:s
+ }
+ if(fields.A==='詞條'||!fields.B)continue;
+ const k=alias43(fields.A.trim());if(!limits43.includes(k)||Object.hasOwn(out,k))throw Error('未知或重複詞條 '+k);
+ out[k]=Number(fields.B.replace('%',''))
+ }
+ if(tab43!==4||target!==level43||!Object.keys(out).length)throw Error('請在目標等階匯入含數值的範本');
+ preview43({...values43(),...out});ui('total43').textContent='已預覽 '+Object.keys(out).length+' 項，核對後請按套用'
+ }catch(e){error43(e)}
+}
+
+function tierCrop43(img,slot){
+ const p=locate(img);if(!p)return '';
+ const armor=['冠冑','胸甲','腕甲','脛甲'].includes(slot);
+ const sc=p.d/46.4,dy=(armor?169:125)+(infer42(img)?53:0);
+ const g=(x,y)=>p.g(p.x+x*sc,p.y+(y-dy)*sc)||0;
+ const bg=g(430,0);
+ return feature(Array.from({length:86},(_,i)=>Array.from({length:37},(_,j)=>Math.max(0,(g(432+i,j-18)-bg)*p.sign-25))),42,16)
+}
+
+const tierModel43=[[100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFIAAAAAAAAAAACGMKAAAFLLMIBAAJLLLDAABHGLKIBIOHHAAAAAAAAAGLTNAAFTLBGSFAFREBNNAAAJJJFMFIPHDBAAAAAAAAABRJAANRCADRJANJAAKQBAAKKIEMDIMAGGAAAAAAAAAFTGAESKAADSKDSCAALRCAAKKLLMGJLILHAAAAAAAAAISDAHVGAAGUIHUAAANPAAAKLNGAHKDCAAAAAAAAAAAKQBAIUEAAJTEITAACRLAAAKHCBJLIMMAAAAAAAAAAAONAAGUGADQMAHUAAKSEAAALHAAOKFHOBAAAAAAAAABQJAACOQKQNCACOLMQGAAAANHAANHBGOAAAAAAAAAABIDAAADKMICAAADMKFAAAAAMGAAOLHNOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAADBAFGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDAAAAAAAAAAAAABDAAAADHFBAAABFHDAAAABEHFDAHMBCAAAAAAAAACIPNAAAHPPQKBAAMQPPFAABKJQNKCINKJAAAAAAAAAEISMAAHSIBFSHAHPDBNOAAAKJJFLEJOFECAAAAAAAAACSIABPOAACSKBPGAAKRCAAKJIHPFHNCJJAAAAAAAAAGTGAFUJAADTKFUBAALRCAAJKMNMFIKKMGAAAAAAAAAJRCAHUGAAHVHHUAAAOOAAAKKKEDKMHFAAAAAAAAAAAMOAAHTEAAMRCIUAAEUJAAALIAANLHKOBAAAAAAAAAAOMAAGUGAESKAHVAALRDAAAMIAAOLGHOBAAAAAAAAABOIAABKOKNKBABLLLMFAAAANHAAOKFJOBAAAAAAAAAACBAAAADECAAAAAEDAAAAAAIEAAKJHNOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGIAAAAAAAAAAAACIIAAACKOMFAAACKOMFAACHHMKGAIOEHAAAAAAAAAEJTNAAEPNGKREAEQNGKRAABMJLIMEJPHGBAAAAAAAAABQJAANRCACSJANRCACSBAAJKGEMDINAFGAAAAAAAAAETHADSLAACTKDSLAACSCAAJIJMQHGOKPKAAAAAAAAAHSEAGVGAAFVIHVHAAFUAAAKLNJEGJFHFCAAAAAAAAAKPBAIUFAAJUEIUEAAJUAAALHCBILJLMBAAAAAAAAAANNAAIUFABPOAIUEABPNAAALHAAOJGHOBAAAAAAAAABQKAADRNHMNEADQNHMOEAAAMHAANJFHOBAAAAAAAAABIDAAADKMIBAAADKLICAAAAMGAANLINPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAAFCAIKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAABDAAAACGFBAAAACGFBAAABEHFDAHMBCAAAAAAAAACJPMAAAHPOQLBAAHPPQLAABJJQMKCIOKJAAAAAAAAAFJSMAAHRIBFRHAITIBFSBAAJIIFMEJOGECAAAAAAAAACRIABPMAACQKBPNAACRDAAJIIIPFHNCJJAAAAAAAAAFTGAFTIAADSJFTIAADTCAAJJMNMFIJJMHAAAAAAAAAIRCAHUFAAHUHHUFAAHUAAAKKKFDKNHFAAAAAAAAAAAMPAAISDAALQCITDAAMQAAALHABNKHLPBAAAAAAAAAAOMAAGTGAESKAGTGAESKAAALHAAOLGHOBAAAAAAAAABNHAABKNKMKBABLOKMKBAAANHAAOLFJOBAAAAAAAAAACBAAAADEBAAAAADEBAAAAAIEAAKKGNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAABEAAAADGFBAAAADHFBAAABDGFDAINBBAAAAAAAAACJQOAAAHPPQLBAAHPPPKAACJJQNLCIOJIAAAAAAAAAFKSMAAHRIBFSHAHSIBFSBAAJJJFMFJOFECAAAAAAAAACRIABPNAACRKBPNAACRDAAJJIIPFHNCJJAAAAAAAAAFTGAETJAADSJFUJAADSCAAKKLNMFJKKMHAAAAAAAAAJRCAIVGAAHUGIVGAAHUAAAKLKFDKNHFAAAAAAAAAAAMOAAITEAAMRCHTEAAMRAAALIAANKHKPBAAAAAAAAAAOMAAHUGAESKAHUGAESKAAAMHAAOKGHOBAAAAAAAAABNHAABLNKNKBABLOLNKBAAANHAAOKFJOBAAAAAAAAAACBAAAADFCAAAAADFCAAAAAIEAAKKGMNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDAAAAAAAAAAAAABEAAAADHFBAAABFHDAAAABEHFDAINBCAAAAAAAAADJQOAAAIQPQKBAANQPPFAACKJQOLCIOKKAAAAAAAAAFJSMAAHSIBFSHAHPDBNOBAAJKJFNFJOGECAAAAAAAAACSIABPNAACRKBPGAAKSDAAJJIIQFHOCJKAAAAAAAAAFTGAEUJAADSJFUBAALRCAAKKMNMFIKKMHAAAAAAAAAISDAHUGAAFUIHVAAANPAAAKMOHAHLCBAAAAAAAAAAAKQAAITEAAJTDITAACSLAAALICBILIMMAAAAAAAAAAANNAAHTEABPNAITAAIUGAAAMIAAOKGIPBAAAAAAAAABRKAADQOHNPEADQIJQJBAAANIAAOKGIPBAAAAAAAAABIEAAADLMICAAADMLEAAAAANHAAOLHNPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAAECAIJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGCAAAAAAAAAAAAELFAAAGNOJCAAAGNOJAAAEHJMJEAOHHDAAAAAAAACLRVGAAHSLIRKAAHSLIRDAAGMJNNNENLLDAAAAAAAABFKSCAESLAALRBESLAALJAACLIGLMDNHAEAAAAAAAAAALPAAKTDAAKSDKSDAAKKAACLFLONFLNLMAAAAAAAAAAOMAAOPAAAMQBOPAAAMJAACMJOGDKHHIFAAAAAAAAACRJAAPMAABQMAPMAABQFAADLEFEJLHKEAAAAAAAAAAGTGAAPNAAHTGAPMAAHTAAAEMAAIQGENJAAAAAAAAAAJSDAAJQIINKBAKQIINLAAAGNAAHPHFNJAAAAAAAAAAEFAAAAFJIDAAAAFJIDAAAAEJAAFMGGRHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAACIJAAACKONFAAACKONFAACHHMLHAIOEHAAAAAAAAAHOUOAACOQINRDACOQINRAACMJMKNGJPLIAAAAAAAAADFRKAALSEAETJALREADSBAAKKHENFIOBEFAAAAAAAAAETHACSLAACSLCSLAACSCAAKIKNRHHOKPLAAAAAAAAAHTFAGVHAAEUJGVHAAEUBAAKMPLFGKEIIDAAAAAAAAAKQBAIUFAAIUFIUFAAJUAAALJGDGKJJJAAAAAAAAAAAOOAAIUFABPOAIUFABPOAAALIAAOKGIPBAAAAAAAAABQKAAERNILPFAERNILPFAAANIAAOLIIPBAAAAAAAAABGDAAACIJGBAAACIJGBAAAAKFAALJGMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCAAAAAAAAAAAAEMFAAAGNPKCAAAGNPKAAAFIJMJEAOGHDAAAAAAAACMRWHAAHSMJSKAAHSMJSDAAGMJONNENLLDAAAAAAAABFLSCAETLAALQBETLAALJAACLIHLMDMGAEAAAAAAAAAAMPAAKTDAAKSDKSDAAKKAACLFKONFLMLMAAAAAAAAAAPNAAPQAAANRBOPAAAMJAACMKOGDLGHIFAAAAAAAAACRJAAQMAACRNAPMAACRFAADLEGEKLHLEAAAAAAAAAAGTGAAPMAAIUGAPNAAIUAAAEMAAIQGEOJAAAAAAAAAAJSCAAKQIJOLBAKQIJOLAAAGOAAIRHFNJAAAAAAAAAAEFAAAAFKJDAAABFJIDAAAAFKAAGNGHRHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFIAAAAAAAAAAAACIJAAACKPNFAAAGNOJCAACHIMKHAINEHAAAAAAAAAFLTNAAEQNGLREAEQJGQLAABLJLIMFJOHHBAAAAAAAAABQJAANQCACSJANJAAKRCAAKKHEMDILAGGAAAAAAAAAESHADSLAACSKCRDAAKSCAAKIKMQHHOKPLAAAAAAAAAHSEAHUGAAFUIHVAAANQBAALKNJEGJGHFCAAAAAAAAAKQAAITEAAJTEITAACRLAAALICBJLIMMBAAAAAAAAAAOOAAIUFABPNAITAAITGAAANIAAOKGHOBAAAAAAAAABQKAADQNHNPEADQIIQJBAAANIAAOKFHOBAAAAAAAAABIDAAADKMICAAADMKEAAAAANHAAOLINPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAAFCAIKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAACIJAAACKONFAAACKOMFAACHHMKHAIOFHAAAAAAAAAHOUOAACPRINQDACORINQAACMINKNGJQLIAAAAAAAAADFQKAALSEADTJALSEADSBAAJKIEMFJOBEFAAAAAAAAAETHACSLAACSKDSLAACRCAAKIKMQHHOKPLAAAAAAAAAHTEAGVHAAFUJGVHAAETBAAKLPLFGLFIHDAAAAAAAAAKRBAIUFAAJUFIUFAAJTAAALJGDGKJJJAAAAAAAAAAAONAAITFABPOAHTEABPNAAAMIAAOKGIPBAAAAAAAAABRKAAERMILPFAERMILPFAAANHAAOLHIOBAAAAAAAAABGDAAACIJGBAAACIJGBAAAAKFAALJGMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAACIJAAACKOMEAAACJOMEAACHHMKHAIOEHAAAAAAAAAHOUOAACOQINQDACOQINRAACNJMKNGJPKIAAAAAAAAADFQKAALRDADSJALREADSBAAKKIEMFINBEFAAAAAAAAAETHACSLAACRKCSLAACSCAAKIKMQHGOKOKAAAAAAAAAHTFAGVHAAETJGVHAAETBAAKLPLFGKFIHDAAAAAAAAAKRBAIUEAAJTFIUFAAJTAAALJGDGLJJJAAAAAAAAAAANNAAIUFABPNAHUFABPNAAAMIAAOKGHOBAAAAAAAAABQKAAERMILOFAEQMILPFAAAOIAAOLHIOBAAAAAAAAABGDAAACIJGBAAACIJGBAAAAKFAALJGMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAACIJAAACKONFAAACKONFAACHHMKHAIOEHAAAAAAAAAHOUOAACORINRDACPQINRAACNJNKNHJQLIAAAAAAAAADFRKAALSEADTJALSEADSBAAKKIENFJOBEFAAAAAAAAAETHADRKAACRKCRLAACRCAAKIKMQGHOKPLAAAAAAAAAHTEAGVHAAFUJGVHAAETBAAKLPLFGKFIHDAAAAAAAAAKQBAIUEAAJUFIUEAAJUAAALJGDGKJIJAAAAAAAAAAANOAAITEABPNAITFABPOAAALIAAOKGHPBAAAAAAAAABQKAAEQMILPFAEQMILPGAAANHAAOLHIOBAAAAAAAAABGDAAACIJGBAAACIJGBAAAAKFAALJFLOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAAAAAAAABHNOJCAAAACIKAACHHMKGAHOEHAAAAAAAAAAAAAAAAKSKJTIAAAGNKGAACMJMJNGJQKIAAAAAAAAAAAAAAAFTJAAPOAAHPFAAAAAJKHENFIOBEFAAAAAAAAAAAAAAIUGAFTOADRKHHDAAAKIJMRHHOKPKAAAAAAAAAAAAAAFUPKQWMAIVQPRSAAAKLPLFGLFIHDAAAAAAAAAAAAAAAFJJKTGANTGADSDAAKJGDGKJJJAAAAAAAAAAAAAAAAAAACOMAAOOAAETCAALHAANJGHPBAAAAAAAAAAAAAAADHGILCAAIQIIMOAAANHAANLHIOBAAAAAAAAAAAAAAADHFBAAAAAFJIFBAAAKFAALJGMOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGIAAAAAAAAAAAAAAAAAABHNOJBAAAAFKHAACHHLKHAIOEHAAAAAAAAAAAAAAACMQIHRKAAELKGCAABMKLINFJPIHBAAAAAAAAAAAAAAHVIAAPPAAQIAAAAAAJLHFMDIMAGHAADCAAAAAAAAAAIVGAFTOADQGHGBAAAKIJMRHHOKPLAALJAAAAAAAAAADPPMOVLAJSLLQNBAAKLNJEHJFHGCAABBAAAAAAAAAAABFFHSFAOKAAJUEAALICBJLILMBAAAAAAAAAAAAAAAAAACOMAAOHAALRCAAMIAAOKGIPBAAAAAAAAAAAAAAACGILKCAAIOHLQIAAAOIAANKGIOBAAAAAAAAAAAAAAAEJGBAAAAAKNJDAAAANHAANLHNPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAAFCAIKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAAAAAAAAAAAAAECAAABFHCAAAABFHDAAAACGGEBANFCBAAAAAAAABFMTHAACNQPPFAACNPPPBAAGLLQMICNJMEAAAAAAAACIOTEACPPDBNOBCPPDBNGAACLIIKLDNJEDAAAAAAAAAAKQBAIUGAAJSDIUGAAJKAACLGIMNDNHDJAAAAAAAAAANOAAMQBAALRCMQBAALKAACMGLLHHKLLJAAAAAAAAABQKAAPNAAAPPAPNAAAOHAADMHJDGOJHCAAAAAAAAAAETHAAPMAAETJAQMAAETCAAEMAAIPHHQIAAAAAAAAAAHTEAAOOAALRDAOOAAMSAAAFNAAHRHENJAAAAAAAAAAIOBAAFPMLNFAAFOMLNFAAAHOAAIRGFPIAAAAAAAAAABCAAAABEDAAAAABEDAAAAAEIAAFNHISGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAAAAAAAAAAAAAECAAABFHDAAAABFHDAAAACGGEBBNFCBAAAAAAAABFMTHAACNQQQFAACNQQQFAAGLMQMICMJMEAAAAAAAACIOTEACPPDBNOACPPDBNOAACLIILLDMIEDAAAAAAAAAAKQBAIUGAAJSDIUGAAJRAACKGIMNDMHDLDAAAAAAAAANOAANQBAALRCMQBAAKQAACMGMLIHKLKLCAAAAAAAABQKAAPNAAAOPAPNAAAOOAADMHJCGPJHCAAAAAAAAAAESHAAPLAAETJAQLAAETJAAEMAAIQIHQJAAAAAAAAAAHTEAAOOAALRDAOOAAMRDAAFMAAHQHEOJAAAAAAAAAAIOBAAFOLLNFAAFOLLNFAAAGOAAHQGFPJAAAAAAAAAABCAAAABEDAAAAABEDAAAAAEIAAFNHISGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFIAAAAAAAAAAAACIIAAACKOMFAAAGMOJCAACHHMLHAIOEHAAAAAAAAAFLTNAAEPNGLREAEQJGPLAABMJLIMFJPHGBAAAAAAAAABQJAANQCACRJANJAAKRCAAJKHEMDIMAGHAAAAAAAAAETHADSLAACRKDSDAAJRDAAKIJMQHHOKPLAAAAAAAAAGTFAGUHAAETJGUAAAMQBAAKLNNHFKHMLEAAAAAAAAAJRCAIUFAAHVGITAAAPOAAAKJIEEMNKHAAAAAAAAAAAMPAAITEAALQCITAAETIAAALIABNLHLPBAAAAAAAAAAPLAAFTJBHRHAFTCDOPCAAAMIAAOKFHPBAAAAAAAAACOGAAAIQOOGAAAIPPMCAAAAOHAAOMILOBAAAAAAAAAACBAAAADEBAAAAAEDAAAAAAIEAAKKHNOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDAAAAAAAAAAAAELFAAAFMOJCAAAFNOJAAAEIJLIDAOHHDAAAAAAAACLQVGAAHRLIRKAAHSMIRDAAGMJNMNEOLLDAAAAAAAABFKRCAETLAALQBESLAAKIAACLIHLMDNGAEAAAAAAAAAAMPAAKSDAAKSDKSDAAJKAACLFKONELNLMAAAAAAAAAAOMAAOOAAAMRBOPAAAMJAACMJNGDKGHIFAAAAAAAAACRJAAPMAACQNAQMAACQFAADLEGEJLHLEAAAAAAAAAAGTGAAOMAAITGAPMAAITAAAEMAAHPGENJAAAAAAAAAAJRCAAJPIINKBAJPIINKAAAFNAAHPHFNJAAAAAAAAAADFAAAAFJIDAAAAFJIDAAAAFKAAFMGGRHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACGAAAAAAAAAAAAAAAAAAAELKLMFAAAEHHFAAFIJLJFEMGIDAAAAAAAAAAAAAAADQMCGUNAAGMFBAAAGLIGJJGNFDCAAAAAAAAAAAAAAAHTGAGVPBDPGAAAAAGLHFKJELCDIBAAAAAAAAAAAAAAGTHDOXOBJTMMMGAAGKHLNJFKKLLCAAAAAAAAAAAAAACNRPRXLBPUMKPRAAHMLKDDJEEDBAAAAAAAAAAAAAAAACFFMUHCSMBAERBAHJCCELIILCAAAAAAAAAAAAAAAAAABIMFBCRKADLQAAIKAAHNFGODAAAAAAAAAAAAAAAACHKICAAAJRMOPGAAJJAAHNFHOEAAAAAAAAAAAAAAAABECAAAAABFHFCAAAGGAAGMHLOCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAABBADFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGCAAAAAAAAAAAAAAAAAADLONFAAAAAFJDAAEHILIDANGHDAAAAAAAAAAAAAAAERQIOQCAACLMHBAAGMJNLMENLKDAAAAAAAAAAAAAAANRCAHVHACNLCAAAACLIHLMDMGAEAAAAAAAAAAAAAAAQNABMWHAKRHIFAAACKEKNNELNLLAAAAAAAAAAAAAAAMTLNTTEBQTPQTEAACLINFCKHHIEAAAAAAAAAAAAAAACIKIPNAGVNCAKLAADLEFDIKGKEAAAAAAAAAAAAAAAAAAAGQFAHWHAALJAAEMAAHOGENIAAAAAAAAAAAAAAAAFHFLHAADQNIJODAAFNAAHPGENIAAAAAAAAAAAAAAAAFGCAAAAACHJHCAAAEJAAGNFGQHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEAAAAAAAAAAAAAAAAAAAEJIJGAAAAEGFBABGGJIGCFJEFAAAAAAAAAAAAAAAADOOHNPCAACNIAAAAMIOMOHFLMJAAAAAAAAAAAAAAABOQCAGQFAGPHAAAAAKJIGNIGLCDDAAAAAAAAAAAAAACROABOTGBPQGFBAAAKILMQJEKHLIBAAAAAAAAAAAAAAJOMNTSDFUSMORFAALLOKEHKGGFBAAAAAAAAAAAAAAAAFLIOOAIUJAHXJAAMIHEEKIIJCAAAAAAAAAAAAAAAAAAAGSIAIQAAIVHAANIAAOPLKTHAAAAAAAAAAAAAAAACFJLHCAFRKHOLDAAOJAAQMFHTHAAAAAAAAAAAAAAAAHJHCAAAAJSRIBAAAPIAAQPMNSGAAAAAAAAAAAAAAAACBAAAAAABEEBAAAAGDAAIHFIKDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [91, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDFECAAAAABCAAABDEEDBBGECBAAAAAAAAAAAAAAAENQLRLAAABHPNAAAEKJNMJDJLKEAAAAAAAAAAAAAACKSKCJMCAACHOMAAADKHGKKEKJECAAAAAAAAAAAAAAEPOBAKODAABBMKAAADJGGMLCIJFHBAAAAAAAAAAAAAEOQGJSPBAAAANIAAADLILLHHHHIGBAAAAAAAAAAAAABHOPNTOAAAAAOHAAAELIJEDJFCDBAAAAAAAAAAAAAAABDEHRJAAAAFNFAAAEKDCGOIGLFAAAAAAAAAAAAAAAAAADNLDAAAAKNEAAAEKCAHPFDMIBAAAAAAAAAAAAAABDGIHDAAAAAKJCAAAFKBAGPGFNIBAAAAAAAAAAAAAAABBAAAAAAAACBAAAADFAAEKGGNFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAADBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAAAAABEAAAADHFBAAAADHFBAAABEHFDAINBCAAAAAAAAADJQOAAAHQPQLBAAHQPQLAACKJQOLCJOKKAAAAAAAAAFJSMAAISIBFTHAISIBFTBAAJKJFNFJPFEDAAAAAAAAADSIABQNAACSKBQNAACSDAAKJIIPGIOCKKAAAAAAAAAGUGAFUJAADTKFUIAADTCAAKLMNMGJKKMHAAAAAAAAAIRCAHVGAAHVHHUFAAHVAAALLLFDLNIFAAAAAAAAAAAMPAAITEAAMRCITEAAMRAAALIABNLILPBAAAAAAAAABQMAAFTJCHQIAFTJCHQJAAAMIAAOKGIPBAAAAAAAAABLFAAAHMKLFAAAGMKKFAAAANHAAOKGLPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAAFCAIKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAABEAAAACHEAAAAACGFAAAABEGFDAHMBCAAAAAAAAADJPNAAAGPPPKBAAGPPPKAACKJPNKCINJJAAAAAAAAAFKSLAAHRIBFSHAHRIBFSBAAKJJELFIOFECAAAAAAAAACRIABPNAACRLBQNAACRCAAKJIIPFHNDKJAAAAAAAAAGTGAETIAADSKFUIAACRCAAKKMNNGIKKMGAAAAAAAAAIRCAHVGAAHUHHUGAAGUAAAKKKFDKMHFAAAAAAAAAAAMPAAITEAAMQCITEAAMQAAALIAANKGKOBAAAAAAAAAAPLAAFSJCHQIAFSJCHQIAAAMIAAOKGHOBAAAAAAAAABKEAAAGMKLFAAAGLKLFAAAANHAAOKFLPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAAECAHJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAAAAAABDAAAADHFBAAABFHDAAAABDGFCAIMBCAAAAAAAAACJPNAAAHPPQKBAAMQPPFAABKJQNJCIOJJAAAAAAAAAFJSMAAHSIBFSGAHPDBOOBAAKJJFMEIOFECAAAAAAAAACRIABQNAACRKBQGAAKRCAAJJIIPFHNCKKAAAAAAAAAGUGAEUJAADSKEUBAAKRCAAKKMNMGIKJMHAAAAAAAAAISCAIVGAAHUGHVAAAOOAAAKKKFDLNHFAAAAAAAAAAAMPAAITEAAMQCHTAAETJAAALIAANLHLPBAAAAAAAAAAPMAAGUGAESKAGUAAMRDAAAMIAAPLGHPCAAAAAAAAABOHAABLOLNKCABLMLNFAAAAOHAAOLFJOBAAAAAAAAAACBAAAADEBAAAAAFDAAAAAAIEAAKKGNNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJDAAAAAAAAAAAAFMFAAAFMOJCAAAFMOJCAAEHJMJDANGIDAAAAAAAACJPUGABJQIGQLABJQJGPLAAFMJMMLDNJIDAAAAAAAAAAIRCAFUJAAKRCFTIAAKQAACLIGKKCMEAGBAAAAAAAAALOAAKSDAAKRCKSDAAKRAACKEKOMELNLPDAAAAAAAAAPLAAOOAAANPBOOAAANPAADLHLEEKFHGEAAAAAAAAADSIAAPLAACRMAPLAACRLAAELBCFNLIOGAAAAAAAAAAGTGAAPMAAHUGAPMAAHTGAAEMAAHQGENJAAAAAAAAAAJRCAAJRIJPJBAJQIJPJBAAGNAAHPFENJAAAAAAAAAAFHAAABHMLFAAAAGMKEAAAAHOAAHQIJSIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEAACFACMEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [96, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGAAAAAAAAAAAAAAAAAABHNPJBAAAACJLAACHHMKHAIOEHAAAAAAAAAAAAAAAAKTLJSIAAAGNKGAACMJNKNGJQKIAAAAAAAAAAAAAAAFUKAAPOAAHQFAAAAAJKIENFIOBEFAAAAAAAAAAAAAAIVGAFUOADSLHIDAAAKIKMRHHOKPKAAAAAAAAAAAAAAFUOKRWMAIVRPSSBAAKMPLFGKEIHDAAAAAAAAAAAAAAAFJKKSGANTGADSDAALJHDGKJIJAAAAAAAAAAAAAAAAAAACOMAAOOAAESCAALIAAOKGIOBAAAAAAAAAAAAAAACHGILCAAIQIIMOAAANIAANKHIOBAAAAAAAAAAAAAAADHEBAAAAAFJIFBAAAKFAAKJGLOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDAAAAAAAAAAAAABEAAAADHFBAAABFHDAAAABEHFDAINBCAAAAAAAAACJQOAAAIQPQLBAANQPQFAACKJQNLCJOKJAAAAAAAAAFJSMAAITJBGSHAHPDBNPBAAKJJFMEJPFECAAAAAAAAACSIABQOAACRKBQGAAJSCAAKJIIQGIOCKKAAAAAAAAAFTGAFUJAADTJFUBAALRCAAKKMNMGJKKNHAAAAAAAAAHSEAHVGAAGVIHVAAANQAAALMOHAHLCBAAAAAAAAAAAKQBAITEAAKTEIUAACSMAAALICBILILMAAAAAAAAAAANOAAIUFABPNAIUAAIUGAAAMIAAOKGHOBAAAAAAAAABQKAADQOHNPEADQIJQJAAAAOIAAOKGHOBAAAAAAAAABIDAAADLMICAAADMLFAAAAANHAAOMINPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAAFCAIKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAABEAAAADHFBAAAADHGBAAABEHFDAINBCAAAAAAAAADJQNAAAHQPRLBAAHQPRLAACLJROLCJOKJAAAAAAAAAFJSMAAHRIBGTHAISIBFSBAAKKJFMFJOFECAAAAAAAAACRIABPNAACSKBQNAACRCAAJJIIQGHOCKKAAAAAAAAAGTGAFTJAADSJFUJAADSCAAKKMNMGIKKMHAAAAAAAAAJRCAIUFAAHUGHUGAAHUAAALKKFDKMHFAAAAAAAAAAALOAAITEAAMQCITEAAMRAAAMIAANKHKPBAAAAAAAAAAPMAAHUGAESKAHUGAESKAAAMIAAOKGHPBAAAAAAAAACPIAABLOKNKBABLOLNKBAAAOIAAOLGJOBAAAAAAAAAACBAAAADFCAAAAADEBAAAAAIEAAKKHNOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], [100, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAABDAAAADGFAAAAADGFAAAABEGFDAIMBCAAAAAAAAACIPMAAAHPOPKBAAHPOPKAACJJQMKCINJJAAAAAAAAAEJSLAAHSIBFSHAHSIBFSAAAJJIEMEIOFECAAAAAAAAACSIABQNAACRKBQNAACRCAAJJIHPFHNCKKAAAAAAAAAFTGAETIAADSJETIAADSCAAJKMNLFIJJMHAAAAAAAAAIRCAHUFAAGUGHTFAAHUAAAKKKFDKMHFAAAAAAAAAAALOAAHTEAAMQBHTEAAMQAAALHAAMKHLPBAAAAAAAAABPLAAFTJCHQIAFSJCHQIAAAMHAAOKFHOBAAAAAAAAABKFAAAGMKLFAAAGMKKFAAAAMGAAOKGLPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAAFCAIJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]];
+function excel43(){const a=document.createElement('a');a.href='data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQAAAAIAAJ1mV1Gx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQvCMAwG4L9SdreZih6kDkQ9ip68zy51hbYpbYT67+0EP255ecgboi6JIia2mEXxLuRtMzLHDUDWI/o+y8qhiqHke64x3YGMsRoPpB8eA8OibdeAhTEMOMzit7Dp1C5GZ3XPlkJ3sjpRJsPiWDQ6sScfq9wcChDneiU+ixNLOZcrBf+LU8sVU57mym/8ZAW/B7oXUEsDBBQAAAAIAAJ1mV0+PTG37wAAACsCAAARAAAAZG9jUHJvcHMvY29yZS54bWzNksFOwzAMhl8F5d467UYPUZcLiNMmITEJxC1KvC2iaaLEqN3bk5atE4IH4Bj7z+fPklsdhPYRn6MPGMliuhtd1yehw4adiIIASPqETqUyJ/rcPPjoFOVnPEJQ+kMdEWrOG3BIyihSMAGLsBCZbI0WOqIiHy94oxd8+IzdDDMasEOHPSWoygqYnCaG89i1cANMMMLo0ncBzUKcq39i5w6wS3JMdkkNw1AOqzmXd6jgbbd9mdctbJ9I9Rrzr2QFnQNu2HXy6+rhcf/EZM3rpqjqor7f80asueDr98n1h99N2HljD/YfG18FZQu/7kJ+AVBLAwQUAAAACAACdZldmVycIxAGAACcJwAAEwAAAHhsL3RoZW1lL3RoZW1lMS54bWztWltz2jgUfu+v0Hhn9m0LxjaBtrQTc2l227SZhO1OH4URWI1seWSRhH+/RzYQy5YN7ZJNups8BCzp+85FR+foOHnz7i5i6IaIlPJ4YNkv29a7ty/e4FcyJBFBMBmnr/DACqVMXrVaaQDDOH3JExLD3IKLCEt4FMvWXOBbGi8j1uq0291WhGlsoRhHZGB9XixoQNBUUVpvXyC05R8z+BXLVI1lowETV0EmuYi08vlsxfza3j5lz+k6HTKBbjAbWCB/zm+n5E5aiOFUwsTAamc/VmvH0dJIgILJfZQFukn2o9MVCDINOzqdWM52fPbE7Z+Mytp0NG0a4OPxeDi2y9KLcBwE4FG7nsKd9Gy/pEEJtKNp0GTY9tqukaaqjVNP0/d93+ubaJwKjVtP02t33dOOicat0HgNvvFPh8Ouicar0HTraSYn/a5rpOkWaEJG4+t6EhW15UDTIABYcHbWzNIDll4p+nWUGtkdu91BXPBY7jmJEf7GxQTWadIZljRGcp2QBQ4AN8TRTFB8r0G2iuDCktJckNbPKbVQGgiayIH1R4Ihxdyv/fWXu8mkM3qdfTrOa5R/aasBp+27m8+T/HPo5J+nk9dNQs5wvCwJ8fsjW2GHJ247E3I6HGdCfM/29pGlJTLP7/kK6048Zx9WlrBdz8/knoxyI7vd9lh99k9HbiPXqcCzIteURiRFn8gtuuQROLVJDTITPwidhphqUBwCpAkxlqGG+LTGrBHgE323vgjI342I96tvmj1XoVhJ2oT4EEYa4pxz5nPRbPsHpUbR9lW83KOXWBUBlxjfNKo1LMXWeJXA8a2cPB0TEs2UCwZBhpckJhKpOX5NSBP+K6Xa/pzTQPCULyT6SpGPabMjp3QmzegzGsFGrxt1h2jSPHr+BfmcNQockRsdAmcbs0YhhGm78B6vJI6arcIRK0I+Yhk2GnK1FoG2camEYFoSxtF4TtK0EfxZrDWTPmDI7M2Rdc7WkQ4Rkl43Qj5izouQEb8ehjhKmu2icVgE/Z5ew0nB6ILLZv24fobVM2wsjvdH1BdK5A8mpz/pMjQHo5pZCb2EVmqfqoc0PqgeMgoF8bkePuV6eAo3lsa8UK6CewH/0do3wqv4gsA5fy59z6XvufQ9odK3NyN9Z8HTi1veRm5bxPuuMdrXNC4oY1dyzcjHVK+TKdg5n8Ds/Wg+nvHt+tkkhK+aWS0jFpBLgbNBJLj8i8rwKsQJ6GRbJQnLVNNlN4oSnkIbbulT9UqV1+WvuSi4PFvk6a+hdD4sz/k8X+e0zQszQ7dyS+q2lL61JjhK9LHMcE4eyww7ZzySHbZ3oB01+/ZdduQjpTBTl0O4GkK+A226ndw6OJ6YkbkK01KQb8P56cV4GuI52QS5fZhXbefY0dH758FRsKPvPJYdx4jyoiHuoYaYz8NDh3l7X5hnlcZQNBRtbKwkLEa3YLjX8SwU4GRgLaAHg69RAvJSVWAxW8YDK5CifEyMRehw55dcX+PRkuPbpmW1bq8pdxltIlI5wmmYE2eryt5lscFVHc9VW/Kwvmo9tBVOz/5ZrcifDBFOFgsSSGOUF6ZKovMZU77nK0nEVTi/RTO2EpcYvOPmx3FOU7gSdrYPAjK5uzmpemUxZ6by3y0MCSxbiFkS4k1d7dXnm5yueiJ2+pd3wWDy/XDJRw/lO+df9F1Drn723eP6bpM7SEycecURAXRFAiOVHAYWFzLkUO6SkAYTAc2UyUTwAoJkphyAmPoLvfIMuSkVzq0+OX9FLIOGTl7SJRIUirAMBSEXcuPv75Nqd4zX+iyBbYRUMmTVF8pDicE9M3JD2FQl867aJguF2+JUzbsaviZgS8N6bp0tJ//bXtQ9tBc9RvOjmeAes4dzm3q4wkWs/1jWHvky3zlw2zreA17mEyxDpH7BfYqKgBGrYr66r0/5JZw7tHvxgSCb/NbbpPbd4Ax81KtapWQrET9LB3wfkgZjjFv0NF+PFGKtprGtxtoxDHmAWPMMoWY434dFmhoz1YusOY0Kb0HVQOU/29QNaPYNNByRBV4xmbY2o+ROCjzc/u8NsMLEjuHti78BUEsDBBQAAAAIAAJ1mV26ksCeDwQAANUPAAAYAAAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sjVfbbuM2EP0VQcHmMeJd5PoCbFIULdACwQbbfVZsOhZWllyJqbP9+pJDWXItUdaLKVKcM2cORzPm8lTVP5q91ib6OBRls4r3xhw/J0mz2etD1jxUR13aN7uqPmTGTuu3pDnWOtuC0aFICEIiOWR5Ga+XsPZcr5fVuynyUj/XUfN+OGT1z0ddVKdVjOPzwtf8bW/cQrJeHrM3/aLNt+NzbWdJh7LND7ps8qqMar1bxV/w5ycsnQHs+CvXp+biOXKhvFbVDzf5fbuKUeygSx19vByLHJxFP/tHUx3/0DvzpItiFT+SOMo2Jv9HP1uLVfxaGVMdgKSlbDJj13Z19a8uwb8utN1siR1ht4XyW0feeSTnKfy29eMJeEJfnFR/t3HHnSwutsvnswC/wvlYvV+zRj9Vxfd8a/arWMbRVu+y98J8rU6/6VZz7vA2VdHAb3TyewmLo817Y+m0xpbBIS/9mH20Z3VhYHHGDUhrQK4MuAgY0NaAQqCeGYT1S2ay9bKuTlHtdls09wDa+DNcxXnpMu3F1PZtbu3M+v6OckbI4v6OiFTixTIxFtW9SzYtwuMtBCIZ5g4BcYbGEJ5uIhBBAYFyihfASUnghIm4QkxshF2YpAuTTIBLQhcwomswHyABeh7BfZo98TAq5Z4qIRSTRfQY2ceUKuHYCyEY6CFp6uYEEeTmXKUCoqTSEcKEqGu9/hcd7aKj4egoF+lkdDQY3QQqosJrpjBbRBg9sE/RdWSwfH8nOFEugbBSEhRBlMOoFKxTRKk3Uv5QU4FgLoSEkVE4/JtysE4OdvuwLdVWc5ubY7KwoCxhdIptZrYhgRfEGIc5YpC3dg4njJFQbs6UP/lzqPCF9JKRlCsFIyOQ/5gofpE5VlIhvR8F+JgLGKX9aOdIxjvJ+O0MuikZD0o2gZ4yBaHb2NDiYk4ZBqkQhpA7qTBHcjHDjgjp7YXPVMw4ulznisg5EolOInE7q6QS7Tnz8Y9NBCWaQEeSzQuRcD9yli5m2M2VIO0kSG9nyU0J0qAEQ/QBFdlRkWEqgqZQYBgPJKoMUhiiDiiojoKaKATK1zRJ8WjLe1RBCkPUAQWM+vaNZuggbT6Mdm4UZDGCO6Rx8S9ionljLMePAeOw+yHe0H3f3fFEe8cEy3H34b4+gjd037dfPNEpuaKB6MONdwRv6L5vd3ii382qHaP0wg1wxN+QXt9a8ET1P9MjkvsqL33Du00v3GxG/A3p9WUdhysvVRRL6KeKzlQtXOBH/Axp9aUWT9RaJZDyh5nKebTCRXfEz5BWX3bxRN2dbMmjtMKFeMRPTyu5uNC4C++fWf2Wl01U2Juhvas+pDYDan9B8xN7qYT7hb8iwuPe3rt17TbY97uqMueJuzZ1N/n1f1BLAwQUAAAACAACdZldBP1MTqcCAADACwAADQAAAHhsL3N0eWxlcy54bWzdVlFvmzAQ/iuIH1AgbmmYAg9DizRpmyq1D3t1gkksGZsZUyX79fNhCqTxVVu3pxEl2Pf5++58d4ZsOnMW7PHImAlOjZBdHh6NaT9EUbc/soZ2N6pl0iK10g01dqoPUddqRqsOSI2IVnGcRg3lMiw2sm+2jemCveqlycNkMgXu9rmyxvQ2DJxcqSqWh/FNHEbFJhrJxaZWctZYhc5glWjDgmcq8rCkgu80B1ZNGy7OzrwCw14JpQNjg2cQgLV0Px2cuBnsa9RpuFR68O08uN/duHxW04edDTPeDtdi/XCDgLkQU8C3oTMUm5Yaw7Tc2snAGYxXUDCOn86tjfig6TlZ3YW/TeiU4BW4PJTLWO/uSZrcDzIL6l+K2t0n5SdUdLjZdOyUrpi+6AJnKjaC1cbSNT8c4W5UGwFojGrsoOL0oCQdsvXCGAdWds+EeIR2/V5faJ/qRXfF0FtyGtqAxqGTcRPQX6o57YUseZds0PJnZT72djdymP/olWEPmtX8NMxP9eQfU09m9dU/Uh8P3FX05P360ZivRVEuSjJZAzi0efgNjruYJYJdz4XhcpwdeVUxeVUZK2/ozj6eLvTt+orVtBfmaQLzcB5/ZRXvm2xa9QDbGlfN4y/QgUk6nXHri8uKnVhVjlPb8xfN7y4gvEbm58I1gnEc5kcAw/xgEWAcx8L8/E/7WaP7cRgW29qLrFHOGuU4lg8phw/mx8/J7OXfaZYRkqZYRsvSG0GJ5S1N4etXw2IDBuYHPP1ZrvFq4x3ydh9gNX2rQ7Cd4p2I7RTPNSD+vAEjy/zVxvwAA6sC1jvg3+8HesrPIQSqisWGnWAcyTIMgV7092iaItlJ4eOvD3ZKCMkyPwKYPwJCMAROI45gEUAMGELI8B589T6KXt5T0fyfvfgFUEsDBBQAAAAIAAJ1mV2XirscwAAAABMCAAALAAAAX3JlbHMvLnJlbHOdkrluwzAMQH/F0J4wB9AhiDNl8RYE+QFWog/YEgWKRZ2/r9qlcZALGXk9PBLcHmlA7TiktoupGP0QUmla1bgBSLYlj2nOkUKu1CweNYfSQETbY0OwWiw+QC4ZZre9ZBanc6RXiFzXnaU92y9PQW+ArzpMcUJpSEszDvDN0n8y9/MMNUXlSiOVWxp40+X+duBJ0aEiWBaaRcnToh2lfx3H9pDT6a9jIrR6W+j5cWhUCo7cYyWMcWK0/jWCyQ/sfgBQSwMEFAAAAAgAAnWZXVelFcdKAQAAKQIAAA8AAAB4bC93b3JrYm9vay54bWyNUctOwzAQ/JXIH0DaCipRNb1QAZUQVBT17iSbZlU/ovW2hZ64cOM3OPMBIPE15TvYJIqoxIWTPbOr8cx4vPO0Tr1fR4/WuJCokrkaxXHISrA6nPgKnEwKT1azQFrFoSLQeSgB2Jp40OsNY6vRqcm405pTfAw8Q8bonZA1sUTYhd95DaMtBkzRID8lqrkbUJFFhxb3kCeqp6JQ+t21J9x7x9osMvLGJKrfDpZAjNkfelGbfNBpaBjW6b0WI4ka9kSwQArcbDT6WjxuQZZbtGF/iYaBpprhivymQreqZSRFfBSj6aE72xJH9J8afVFgBlOfbSw4bnskMLVBF0qsgoqctpCo74+vw/Pn4fX98PJWx5J3ZnkbkcXbUWE0QhnQLG9ddtZyKNBBfitqQXipKZtTVB+NzuD0rH8udWyMuRDuzt14nXdJu1+a/ABQSwMEFAAAAAgAAnWZXSQem6KtAAAA+AEAABoAAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc7WRPQ6DMAyFrxLlADVQqUMFTF1YKy4QBfMjEhLFrgq3L4UBkDp0YbKeLX/vyU6faBR3bqC28yRGawbKZMvs7wCkW7SKLs7jME9qF6ziWYYGvNK9ahCSKLpB2DNknu6Zopw8/kN0dd1pfDj9sjjwDzC8XeipRWQpShUa5EzCaLY2wVLiy0yWoqgyGYoqlnBaIOLJIG1pVn2wT06053kXN/dFrs3jCa7fDHB4dP4BUEsDBBQAAAAIAAJ1mV1lkHmSGQEAAM8DAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2TTU7DMBCFrxJlWyUuLFigphtgC11wAWNPGqv+k2da0tszTtpKoBIVhU2seN68z56XrN6PEbDonfXYlB1RfBQCVQdOYh0ieK60ITlJ/Jq2Ikq1k1sQ98vlg1DBE3iqKHuU69UztHJvqXjpeRtN8E2ZwGJZPI3CzGpKGaM1ShLXxcHrH5TqRKi5c9BgZyIuWFCKq4Rc+R1w6ns7QEpGQ7GRiV6lY5XorUA6WsB62uLKGUPbGgU6qL3jlhpjAqmxAyBn69F0MU0mnjCMz7vZ/MFmCsjKTQoRObEEf8edI8ndVWQjSGSmr3ghsvXs+0FOW4O+kc3j/QxpN+SBYljmz/h7xhf/G87xEcLuvz+xvNZOGn/mi+E/Xn8BUEsBAhQDFAAAAAgAAnWZXUbHTUiVAAAAzQAAABAAAAAAAAAAAAAAAIABAAAAAGRvY1Byb3BzL2FwcC54bWxQSwECFAMUAAAACAACdZldPj0xt+8AAAArAgAAEQAAAAAAAAAAAAAAgAHDAAAAZG9jUHJvcHMvY29yZS54bWxQSwECFAMUAAAACAACdZldmVycIxAGAACcJwAAEwAAAAAAAAAAAAAAgAHhAQAAeGwvdGhlbWUvdGhlbWUxLnhtbFBLAQIUAxQAAAAIAAJ1mV26ksCeDwQAANUPAAAYAAAAAAAAAAAAAACAgSIIAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWxQSwECFAMUAAAACAACdZldBP1MTqcCAADACwAADQAAAAAAAAAAAAAAgAFnDAAAeGwvc3R5bGVzLnhtbFBLAQIUAxQAAAAIAAJ1mV2XirscwAAAABMCAAALAAAAAAAAAAAAAACAATkPAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIAAJ1mV1XpRXHSgEAACkCAAAPAAAAAAAAAAAAAACAASIQAAB4bC93b3JrYm9vay54bWxQSwECFAMUAAAACAACdZldJB6boq0AAAD4AQAAGgAAAAAAAAAAAAAAgAGZEQAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHNQSwECFAMUAAAACAACdZldZZB5khkBAADPAwAAEwAAAAAAAAAAAAAAgAF+EgAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLBQYAAAAACQAJAD4CAADIEwAAAAA=';a.download='BB-詞條滿值.xlsx';a.click()}
+try{const v=JSON.parse(localStorage.getItem('bbCatalog43'));apply43(v?check43(v.data):live43,v?.rev||0)}catch{apply43(copy(base43),0)}
+setTier43();
   state=loadState();
   reconcileGear();
   syncPlans();
   if(!readFailed)persist();
   init();
+  catalog43();
+  ui('pop42').addEventListener('close',()=>setTimeout(news43,150));
+  setTimeout(news43,600);setInterval(news43,60000);
   try{if(location.protocol!=='file:'&&sessionStorage.getItem('bbResume')){openAccount();login(true)}}catch{}
   if(!ui('accountBox').open)popup42();
   if (readFailed) alert('本機資料無法讀取，已暫停寫入以保護原資料。請檢查瀏覽器設定或匯入有效備份。');
